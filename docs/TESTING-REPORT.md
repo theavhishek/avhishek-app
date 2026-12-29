@@ -20,7 +20,7 @@ Environment: Remote Linux VM (`Ubuntu 24.04.5 LTS`, Node `v22.23.5`, OpenJDK `21
 | **Android Hermes Bundle** | `npx expo export --platform android` | **PASS** (`entry-58f0f6e57e92475b5d291345f87a41a7.hbc`, 9 MB; only 10 used `.ttf` font files bundled after subpath optimization, saving ~3.2 MB) |
 | **Web Export (RN-Web)** | `npx expo export --platform web --output-dir dist-web` | **PASS** (via `src/shared/storage/kv.web.ts` adapter — zero WASM dependency) |
 | **Android Prebuild (CNG)** | `npx expo prebuild --platform android --no-install` | **PASS** (verified `AndroidManifest.xml`: `allowBackup="false"`, `usesCleartextTraffic="false"`, `enableOnBackInvokedCallback="true"`, only `INTERNET` + `VIBRATE` permissions, sensitive permissions removed via `tools:node="remove"`, verified `autoVerify="true"` App Links) |
-| **Native Debug APK** | `android/` → `./gradlew assembleDebug -PreactNativeArchitectures=arm64-v8a` | **BLOCKED (external rate limit)** — `repo.maven.apache.org` returned HTTP `429` from this shared VM IP (`plugins.gradle.org=200`, `dl.google.com=200`), preventing resolution of `foojay-resolver-convention` / Maven Central artifacts inside this VM. No rate-limit bypass attempted. |
+| **Native Standalone Preview APK** | `android/` → `./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a` (with official Google Maven Central GCS mirror init script & `-Xmx4096m -XX:MaxMetaspaceSize=1024m`) | **PASS** — `39 MB` (`40,706,092` B), SHA-256 `d77fc42c6e4c441874bc22fe305c0c9d690efe239e9027b2044ad1d8cbf76fce`. `apksigner verify` OK (`CN=Android Debug` sideload key); `assets/index.android.bundle` (`7.34 MB` Hermes) & `libhermesvm.so` embedded (no Metro needed). `minSdkVersion=24`, `targetSdkVersion=36`, `compileSdkVersion=37`. Merged APK has ZERO dangerous permissions (`CAMERA`/`LOCATION`/`CONTACTS`/`SMS`/`STORAGE`/`MIC` all absent); `expo-notifications` & `netinfo` add `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, `c2dm.permission.RECEIVE`, and OEM launcher badge permissions. |
 
 ## 2. Visual Screenshot Review (RN-Web Chromium Preview — NOT Android Emulator)
 
@@ -50,5 +50,5 @@ Environment: Remote Linux VM (`Ubuntu 24.04.5 LTS`, Node `v22.23.5`, OpenJDK `21
 - Native Android Emulator (`AVD`) launch, runtime navigation transitions, hardware back button / predictive back gesture, Material 3 ripple, keyboard avoidance (`adjustResize`), native SQLite persistence across process restarts, TalkBack screen reader pass, and cold-start profiling on budget Android hardware.
 - Live Android App Links verification (`adb shell pm get-app-links in.avhishek.app`) — requires hosting `assetlinks.json` + signed device build.
 - Live FCM push notification delivery — requires Firebase project & `google-services.json`.
-- Signed release AAB build & Play Console upload — no signing keystore exists (and none requested).
-- Direct `npm run build` Gradle APK verification — blocked by Maven Central HTTP `429` in VM.
+- Signed Play Store release AAB build & upload — no production signing keystore exists (preview APK uses `Android Debug` keystore for sideload testing only).
+- Runtime install/launch smoke test of the built `avhishek-v1.0.0-preview-arm64.apk` on a physical Android phone.
