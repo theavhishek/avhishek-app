@@ -3,12 +3,13 @@
 Always-on project instructions for Antigravity sessions working on
 `theavhishek/avhishek-app` (`https://avhishek.in` mobile companion).
 
-## 1. Current Project Phase — STOP Before Building
+## 1. Current Project Phase — v1 App Implemented
 
-**Environment setup is complete; product requirements have NOT been provided yet.**
-Do NOT scaffold `package.json`, Expo app code, UI screens, or backend services
-until the user provides their mobile application product requirements and
-explicitly greenlights implementation.
+**Phases 1–9 are implemented on `feat/avhishek-mobile-app`** (Expo SDK 58 +
+React Native `0.88.2` + TypeScript `strict` + Expo Router).
+Keep changes scoped to verified checkpoints; never push to public GitHub,
+modify `theavhishek/abhishek-credit-cards`, publish to Google Play, or incur
+paid cloud costs without explicit user approval.
 
 ## 2. Session Startup Protocol (Read Before Acting)
 

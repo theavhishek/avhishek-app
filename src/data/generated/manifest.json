@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "sourceRepo": "theavhishek/abhishek-credit-cards",
+  "siteBaseUrl": "https://avhishek.in",
+  "generatedAt": "2026-12-29T18:51:24.281Z",
+  "counts": {
+    "portfolioCards": 53,
+    "reviews": 20,
+    "updates": 40,
+    "supportIssuers": 26,
+    "payIssuers": 26,
+    "movieOffers": 229,
+    "dealsDropsBundled": 14,
+    "emiIssuers": 26,
+    "txChargeRules": 48,
+    "recaps": 1,
+    "cardThumbsCopied": 46
+  },
+  "files": {
+    "portfolio.json": {
+      "bytes": 16318,
+      "sha256": "1eac9fc9af1d1a8c"
+    },
+    "support.json": {
+      "bytes": 21697,
+      "sha256": "300a5ee0527b81a5"
+    },
+    "pay-methods.json": {
+      "bytes": 43467,
+      "sha256": "d3299a89b26222aa"
+    },
+    "movie-offers.json": {
+      "bytes": 208883,
+      "sha256": "b7e0bbca4c910489"
+    },
+    "deals.json": {
+      "bytes": 14109,
+      "sha256": "98f5075d27f77d99"
+    },
+    "emi-issuers.json": {
+      "bytes": 19712,
+      "sha256": "f1aab1109229a138"
+    },
+    "tx-charges.json": {
+      "bytes": 54741,
+      "sha256": "a6e53a32705301b1"
+    },
+    "updates.json": {
+      "bytes": 209752,
+      "sha256": "0331d2bc7bd10e0c"
+    },
+    "search-index.json": {
+      "bytes": 45903,
+      "sha256": "2e96b44b230caa28"
+    },
+    "reviews.json": {
+      "bytes": 455969,
+      "sha256": "5493a9f0d130c11f"
+    },
+    "recaps.json": {
+      "bytes": 10296,
+      "sha256": "362155afb0c0982f"
+    },
+    "legal.json": {
+      "bytes": 22163,
+      "sha256": "85775edbe0a6588e"
+    }
+  }
+}

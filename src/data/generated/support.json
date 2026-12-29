@@ -1,0 +1,1046 @@
+{
+  "issuers": {
+    "Axis Bank": {
+      "care": [
+        "1800-103-5577",
+        "1800-4030",
+        "1800-4080",
+        "1800-8911",
+        "1860-419-5555",
+        "1860-500-5555",
+        "1800-419-0065"
+      ],
+      "l1Email": [
+        "email.services@axis.bank.in"
+      ],
+      "l2Email": [
+        "nodal.officer@axis.bank.in"
+      ],
+      "l3Email": [
+        "pno@axis.bank.in"
+      ],
+      "helplineExtras": [
+        {
+          "label": "Card block / fraud",
+          "values": [
+            "1800-209-5577"
+          ]
+        },
+        {
+          "label": "Intl",
+          "values": [
+            "+91-22-6798-7700"
+          ]
+        }
+      ],
+      "whatsapp": {
+        "number": "+91 7036165000",
+        "wa": "917036165000"
+      }
+    },
+    "AU Small Finance Bank": {
+      "care": [
+        "1800-1200-1500",
+        "1800-1200-1200"
+      ],
+      "l1Email": [
+        "creditcard.support@aubank.in"
+      ],
+      "l2Email": [
+        "head.creditcard@aubank.in"
+      ],
+      "l3Email": [
+        "pno@aubank.in"
+      ],
+      "l1Extras": [
+        {
+          "label": "Premium cards",
+          "emails": [
+            "creditcard.priority@aubank.in"
+          ]
+        }
+      ],
+      "helplineExtras": [
+        {
+          "label": "Card services, outside India",
+          "values": [
+            "+91-141-7141100"
+          ]
+        },
+        {
+          "label": "Principal nodal officer",
+          "values": [
+            "0141-6660645"
+          ]
+        }
+      ],
+      "whatsapp": {
+        "number": "+91 8383838399",
+        "wa": "918383838399"
+      }
+    },
+    "American Express": {
+      "care": [
+        "+91-124-2801800",
+        "1800-419-3646"
+      ],
+      "l1Email": [
+        "support@aexp.com"
+      ],
+      "l2Email": [
+        "Manager-Customerservicesindia@aexp.com"
+      ],
+      "l3Email": [
+        "Head-Customerservicesindia@aexp.com"
+      ],
+      "l4Email": [
+        "AEBCNodalOfficer@aexp.com"
+      ],
+      "l5Email": [
+        "pnoindia@aexp.com"
+      ],
+      "helplineExtras": [
+        {
+          "label": "Platinum Card",
+          "values": [
+            "1800-419-1255"
+          ]
+        },
+        {
+          "label": "Platinum Reserve",
+          "values": [
+            "1800-419-1030"
+          ]
+        },
+        {
+          "label": "Platinum Travel",
+          "values": [
+            "1800-419-2122"
+          ]
+        },
+        {
+          "label": "Gold Card",
+          "values": [
+            "1800-419-1120"
+          ]
+        },
+        {
+          "label": "Membership Rewards",
+          "values": [
+            "1800-419-0167"
+          ]
+        },
+        {
+          "label": "SmartEarn",
+          "values": [
+            "1800-208-1226"
+          ]
+        }
+      ]
+    },
+    "BOBCARD": {
+      "care": [
+        "1800-2090",
+        "1800-1210"
+      ],
+      "l1Email": [
+        "crm@bobcard.co.in"
+      ],
+      "l2Email": [
+        "escalations@bobcard.co.in"
+      ],
+      "l3Email": [
+        "nodal@bobcard.co.in"
+      ],
+      "l4Email": [
+        "pno@bobcard.co.in"
+      ],
+      "l1Extras": [
+        {
+          "label": "Mis-selling",
+          "emails": [
+            "salesgrievance@bobcard.co.in"
+          ]
+        },
+        {
+          "label": "Lost card",
+          "emails": [
+            "lostcard@bobcard.co.in"
+          ]
+        },
+        {
+          "label": "Card closure",
+          "emails": [
+            "closurerequest@bobcard.co.in"
+          ]
+        }
+      ],
+      "whatsapp": {
+        "number": "+91 7208476628",
+        "wa": "917208476628"
+      }
+    },
+    "Bank of India": {
+      "care": [
+        "1800-220-229"
+      ],
+      "l1Email": [
+        "creditcard@bankofindia.co.in"
+      ],
+      "l2Email": [
+        "cc.nodalofficer@bankofindia.co.in"
+      ],
+      "l3Email": [
+        "cgro.boi@bankofindia.co.in"
+      ],
+      "helplineExtras": [
+        {
+          "label": "Principal nodal officer",
+          "values": [
+            "022-61319840"
+          ]
+        }
+      ],
+      "whatsapp": {
+        "number": "+91 7997987601",
+        "wa": "917997987601"
+      }
+    },
+    "Federal Bank": {
+      "care": [
+        "1800-425-1199",
+        "1800-420-1199"
+      ],
+      "helplineExtras": [
+        {
+          "label": "Mis-selling",
+          "values": [
+            "0484-6754111"
+          ]
+        },
+        {
+          "label": "Jupiter",
+          "values": [
+            "86550-55086"
+          ]
+        },
+        {
+          "label": "Scapia",
+          "values": [
+            "1800-296-1199"
+          ]
+        },
+        {
+          "label": "Scapia, outside India",
+          "values": [
+            "0484-6925000"
+          ]
+        }
+      ],
+      "l1Email": [
+        "creditcards@federal.bank.in"
+      ],
+      "l2Email": [
+        "creditcardescalation@federal.bank.in"
+      ],
+      "l3Email": [
+        "support@federal.bank.in"
+      ],
+      "l1Extras": [
+        {
+          "label": "Scapia",
+          "emails": [
+            "scapiafederalcards@federal.bank.in"
+          ]
+        },
+        {
+          "label": "Mis-selling",
+          "emails": [
+            "ccsalessupport@federal.bank.in"
+          ]
+        },
+        {
+          "label": "Fi (closed 20 Mar 2026, dues only)",
+          "emails": [
+            "federalficards@federalbank.co.in"
+          ]
+        }
+      ],
+      "whatsapp": {
+        "number": "+91 9633700800",
+        "wa": "919633700800"
+      }
+    },
+    "HDFC Bank": {
+      "care": [
+        "1800-1600",
+        "1800-2600"
+      ],
+      "helplineExtras": [
+        {
+          "label": "Intl",
+          "values": [
+            "+91-22-61606160"
+          ]
+        }
+      ],
+      "l1Email": [
+        "customerservices.cards@hdfc.bank.in"
+      ],
+      "l2Email": [
+        "Grievance.Redressal@hdfc.bank.in"
+      ],
+      "l3Email": [
+        "Pnohdfcbank@hdfc.bank.in"
+      ],
+      "l1Extras": [
+        {
+          "label": "Mis-selling / harassment",
+          "emails": [
+            "cardsales.complaint@hdfc.bank.in"
+          ]
+        }
+      ],
+      "whatsapp": {
+        "number": "+91 7070022222",
+        "wa": "917070022222"
+      }
+    },
+    "HSBC India": {
+      "care": [
+        "1800-267-3456",
+        "1800-121-2208"
+      ],
+      "helplineExtras": [
+        {
+          "label": "Premier",
+          "values": [
+            "1800-266-3456",
+            "1800-120-4722"
+          ]
+        },
+        {
+          "label": "Intl",
+          "values": [
+            "+91-40-6511-8002",
+            "+91-22-7172-8002"
+          ]
+        },
+        {
+          "label": "Premier, outside India",
+          "values": [
+            "+91-40-6511-8001",
+            "+91-22-7172-8001"
+          ]
+        }
+      ],
+      "l1Email": [
+        "cardsupport@hsbc.co.in"
+      ],
+      "l2Email": [
+        "nodalofficerinm@hsbc.bank.in",
+        "complaints.india@hsbc.bank.in"
+      ],
+      "l3Email": [
+        "pnohsbcbank@hsbc.bank.in"
+      ],
+      "whatsapp": {
+        "number": "+91 8655858111",
+        "note": "General enquiries only",
+        "wa": "918655858111"
+      }
+    },
+    "ICICI Bank": {
+      "care": [
+        "1800-1080"
+      ],
+      "l1Email": [
+        "customer.care@icici.bank.in"
+      ],
+      "l2Email": [
+        "headcreditcards@icicibank.com"
+      ],
+      "l3Email": [
+        "pno@icici.bank.in"
+      ],
+      "extras": [],
+      "whatsapp": {
+        "number": "+91 8640086400",
+        "wa": "918640086400"
+      }
+    },
+    "IDFC FIRST Bank": {
+      "care": [
+        "1800-10-888"
+      ],
+      "l1Email": [
+        "banker@idfcfirstbank.com"
+      ],
+      "l2Email": [
+        "RNO@idfcfirstbank.com"
+      ],
+      "l3Email": [
+        "pno@idfcfirstbank.com"
+      ],
+      "whatsapp": {
+        "number": "+91 9555555555",
+        "wa": "919555555555"
+      }
+    },
+    "IndusInd Bank": {
+      "care": [
+        "1860-267-7777",
+        "022-44066666",
+        "+91-22-4220-7777"
+      ],
+      "l1Email": [
+        "reachus@indusind.com"
+      ],
+      "l1Extras": [
+        {
+          "label": "Platinum / Iconia / Platinum Select / Aura",
+          "emails": [
+            "premium.care@indusind.com"
+          ]
+        },
+        {
+          "label": "Pinnacle / Legend / Signature",
+          "emails": [
+            "priority.care@indusind.com"
+          ]
+        },
+        {
+          "label": "Pioneer",
+          "emails": [
+            "pioneer@indusind.com"
+          ]
+        },
+        {
+          "label": "Celesta",
+          "emails": [
+            "celesta.care@indusind.com"
+          ]
+        },
+        {
+          "label": "Indulge",
+          "emails": [
+            "indulge.care@indusind.com"
+          ]
+        },
+        {
+          "label": "Gold / Classic",
+          "emails": [
+            "cards.care@indusind.com"
+          ]
+        },
+        {
+          "label": "Mis-selling",
+          "emails": [
+            "ccsalescomplaint@indusind.com"
+          ]
+        },
+        {
+          "label": "Card closure",
+          "emails": [
+            "creditcard.closure@indusind.com"
+          ]
+        }
+      ],
+      "l2Email": [
+        "nodal.officer@indusind.com"
+      ],
+      "l3Email": [
+        "pno@indusind.com"
+      ],
+      "helplineExtras": [
+        {
+          "label": "INDIE",
+          "values": [
+            "1860-267-2626"
+          ]
+        }
+      ],
+      "whatsapp": {
+        "number": "+91 22 44066666",
+        "wa": "912244066666"
+      }
+    },
+    "Kotak Mahindra Bank": {
+      "care": [
+        "1800-4100",
+        "1860-266-2666",
+        "+91-22-6204-2001"
+      ],
+      "l1Email": [
+        "customersupport@kotak.bank.in",
+        "service.cards@kotak.com"
+      ],
+      "l2Email": [
+        "nodalofficer@kotak.com"
+      ],
+      "l3Email": [
+        "pno@kotak.com"
+      ],
+      "l1Extras": [
+        {
+          "label": "Mis-selling / collections",
+          "emails": [
+            "CCCollections.Misselling@kotak.com"
+          ]
+        }
+      ],
+      "helplineExtras": [
+        {
+          "label": "Fraud / lost card",
+          "values": [
+            "1800-209-0000"
+          ]
+        }
+      ],
+      "whatsapp": {
+        "number": "+91 22 66006022",
+        "wa": "912266006022"
+      }
+    },
+    "Punjab National Bank": {
+      "care": [
+        "1800-180-2345",
+        "+91-120-461-6200"
+      ],
+      "l1Email": [
+        "creditcardpnb@pnb.bank.in"
+      ],
+      "l2Email": [
+        "creditcardho@pnb.bank.in"
+      ],
+      "l3Email": [
+        "pno@pnb.bank.in"
+      ],
+      "l1Extras": [
+        {
+          "label": "Disputes",
+          "emails": [
+            "creditcarddispute@pnb.bank.in"
+          ]
+        }
+      ],
+      "whatsapp": {
+        "number": "+91 9264092640",
+        "wa": "919264092640"
+      }
+    },
+    "RBL Bank": {
+      "care": [
+        "+91-22-6232-7777",
+        "+91-22-6115-6300"
+      ],
+      "helplineExtras": [
+        {
+          "label": "Complaints",
+          "values": [
+            "1800-102-6222"
+          ]
+        },
+        {
+          "label": "Bajaj Finserv SuperCard",
+          "values": [
+            "+91-22-7119-0900"
+          ]
+        }
+      ],
+      "l1Email": [
+        "cardservices@rbl.bank.in"
+      ],
+      "l2Email": [
+        "headcardservice@rbl.bank.in"
+      ],
+      "l3Email": [
+        "principalnodalofficer@rbl.bank.in"
+      ],
+      "whatsapp": {
+        "number": "+91 8433598888",
+        "wa": "918433598888"
+      }
+    },
+    "SBI Card": {
+      "care": [
+        "1800-180-1290",
+        "1860-180-1290",
+        "1860-500-1290",
+        "+91-22-3902-0202"
+      ],
+      "l1Email": [
+        "customercare@sbicard.com"
+      ],
+      "l2Email": [
+        "nodalofficer@sbicard.com"
+      ],
+      "l3Email": [
+        "PrincipalNodalOfficer@sbicard.com"
+      ],
+      "l4Email": [
+        "CustomerServiceHead@sbicard.com"
+      ],
+      "l1Extras": [
+        {
+          "label": "Disputes / chargeback",
+          "emails": [
+            "chargeback@sbicard.com"
+          ]
+        },
+        {
+          "label": "Mis-selling / harassment",
+          "emails": [
+            "salesgrievance@sbicard.com"
+          ]
+        },
+        {
+          "label": "Card closure",
+          "emails": [
+            "closurerequest@sbicard.com"
+          ]
+        }
+      ],
+      "helplineExtras": [
+        {
+          "label": "Escalations",
+          "values": [
+            "1860-180-7777"
+          ]
+        },
+        {
+          "label": "Mis-selling / harassment",
+          "values": [
+            "080-3935-6050"
+          ]
+        }
+      ],
+      "whatsapp": {
+        "number": "+91 9004022022",
+        "wa": "919004022022"
+      }
+    },
+    "SBM Bank India": {
+      "care": [
+        "1800-103-3817",
+        "1800-209-9335"
+      ],
+      "l1Email": [
+        "customercare@sbmbank.co.in"
+      ],
+      "l2Email": [
+        "nodal.officer@sbmbank.co.in"
+      ],
+      "l3Email": [
+        "principalnodalofficer@sbmbank.co.in"
+      ]
+    },
+    "Standard Chartered Bank": {
+      "care": [
+        "080-4924-8444",
+        "044-4762-8444"
+      ],
+      "l1Email": [
+        "customer.care@sc.com"
+      ],
+      "l2Email": [
+        "Head.Service@sc.com"
+      ],
+      "l3Email": [
+        "Principal.NodalOfficer@sc.com"
+      ],
+      "helplineExtras": [
+        {
+          "label": "Priority / Beyond",
+          "values": [
+            "080-4924-8000",
+            "044-4762-8000"
+          ]
+        },
+        {
+          "label": "Unauthorised transactions",
+          "values": [
+            "1800-258-6465"
+          ]
+        }
+      ],
+      "l1Extras": [
+        {
+          "label": "Card disputes",
+          "emails": [
+            "card.services@sc.com"
+          ]
+        }
+      ]
+    },
+    "Union Bank of India": {
+      "care": [
+        "1800-8333",
+        "1800-2333"
+      ],
+      "l1Email": [
+        "ccdhelpdesk@unionbankofindia.bank.in"
+      ],
+      "l2Email": [
+        "ccd.grievances@unionbankofindia.bank.in"
+      ],
+      "l3Email": [
+        "pno@unionbankofindia.bank.in"
+      ],
+      "helplineExtras": [
+        {
+          "label": "Premium customers",
+          "values": [
+            "1800-8331"
+          ]
+        },
+        {
+          "label": "Fraud / disputes",
+          "values": [
+            "1800-8332"
+          ]
+        }
+      ],
+      "whatsapp": {
+        "number": "+91 9666606060",
+        "wa": "919666606060"
+      }
+    },
+    "YES BANK": {
+      "care": [
+        "1800-103-1212"
+      ],
+      "helplineExtras": [
+        {
+          "label": "Marquee / Reserv / YES First",
+          "values": [
+            "1800-103-6000"
+          ]
+        },
+        {
+          "label": "Mis-selling / harassment",
+          "values": [
+            "+91-22-6893-7300"
+          ]
+        },
+        {
+          "label": "Cards, outside India",
+          "values": [
+            "+91-22-5079-5101"
+          ]
+        }
+      ],
+      "l1Email": [
+        "yestouchcc@yes.bank.in"
+      ],
+      "l2Email": [
+        "head.grievanceredressal@yes.bank.in"
+      ],
+      "l3Email": [
+        "principal.nodalofficer@yes.bank.in"
+      ],
+      "l1Extras": [
+        {
+          "label": "Mis-selling",
+          "emails": [
+            "ccsalescomplaints@yes.bank.in"
+          ]
+        },
+        {
+          "label": "Card closure",
+          "emails": [
+            "creditcard.closure@yes.bank.in"
+          ]
+        }
+      ],
+      "whatsapp": {
+        "number": "+91 8291201200",
+        "wa": "918291201200"
+      }
+    },
+    "DBS Bank": {
+      "care": [
+        "1860-210-3456"
+      ],
+      "l1Email": [
+        "cardcareindia@dbs.com"
+      ],
+      "l2Email": [
+        "creditcardnodal@dbs.com"
+      ],
+      "l3Email": [
+        "supercardnodal@dbs.com"
+      ],
+      "helplineExtras": [
+        {
+          "label": "Credit Card",
+          "values": [
+            "1860-267-6789"
+          ]
+        },
+        {
+          "label": "Credit Card, outside India",
+          "values": [
+            "+91-44-6904-6789"
+          ]
+        },
+        {
+          "label": "Vantage",
+          "values": [
+            "1800-209-4555"
+          ]
+        }
+      ],
+      "l1Extras": [
+        {
+          "label": "Vantage",
+          "emails": [
+            "vantagecareindia@dbs.com"
+          ]
+        }
+      ]
+    },
+    "Indian Bank": {
+      "care": [
+        "1800-1700"
+      ],
+      "l1Email": [
+        "creditcard@indianbank.bank.in"
+      ],
+      "l2Email": [],
+      "l3Email": [
+        "nodalofficer@indianbank.bank.in"
+      ],
+      "l2Note": "Zonal nodal officers. The list by zone is on indianbank.bank.in.",
+      "l1Extras": [
+        {
+          "label": "Card closure",
+          "emails": [
+            "creditcardclosure@indianbank.bank.in"
+          ]
+        }
+      ],
+      "whatsapp": {
+        "number": "+91 8754424242",
+        "wa": "918754424242"
+      }
+    },
+    "Canara Bank": {
+      "care": [
+        "1800-1030",
+        "1800-425-0018"
+      ],
+      "l1Email": [
+        "cpwhelpdesk@canarabank.com"
+      ],
+      "l2Email": [
+        "hocss1@canarabank.com"
+      ],
+      "l3Email": [],
+      "l3Note": "No email published. Call the Principal Nodal Officer on 080-22239011.",
+      "helplineExtras": [
+        {
+          "label": "Intl",
+          "values": [
+            "+91-80-2206-4232"
+          ]
+        },
+        {
+          "label": "Mis-selling",
+          "values": [
+            "080-2207-3854"
+          ]
+        }
+      ],
+      "l1Extras": [
+        {
+          "label": "Mis-selling",
+          "emails": [
+            "hocardmissell@canarabank.com"
+          ]
+        }
+      ],
+      "whatsapp": {
+        "number": "1800 1030",
+        "wa": "9118001030"
+      }
+    },
+    "Equitas Small Finance Bank": {
+      "care": [
+        "1800-103-2977"
+      ],
+      "l1Email": [
+        "customerservice@equitas.bank.in"
+      ],
+      "l2Email": [
+        "nodalofficer@equitas.bank.in"
+      ],
+      "l3Email": [
+        "pno@equitas.bank.in"
+      ],
+      "helplineExtras": [
+        {
+          "label": "Intl",
+          "values": [
+            "+91-44-6965-4600"
+          ]
+        }
+      ],
+      "whatsapp": {
+        "number": "+91 8122483766",
+        "wa": "918122483766"
+      }
+    },
+    "Unity Small Finance Bank": {
+      "care": [
+        "1800-209-1122"
+      ],
+      "l1Email": [
+        "care@unitybank.co.in"
+      ],
+      "l2Email": [
+        "level2escalation@unitybank.co.in"
+      ],
+      "l3Email": [
+        "level3escalation@unitybank.co.in"
+      ],
+      "helplineExtras": [
+        {
+          "label": "Intl",
+          "values": [
+            "+91-22-6870-7700"
+          ]
+        }
+      ],
+      "whatsapp": {
+        "number": "+91 7669300225",
+        "wa": "917669300225"
+      }
+    },
+    "CSB Bank": {
+      "care": [
+        "1800-266-9090"
+      ],
+      "helplineExtras": [
+        {
+          "label": "Edge / Edge+ (Jupiter)",
+          "values": [
+            "080-4521-9280"
+          ]
+        }
+      ],
+      "l1Email": [
+        "Edge-csb-support@jupiter.money"
+      ],
+      "l2Email": [
+        "customercare@csb.bank.in"
+      ],
+      "l3Email": [
+        "pno@csb.bank.in"
+      ],
+      "whatsapp": {
+        "number": "+91 9702988880",
+        "wa": "919702988880"
+      }
+    },
+    "OneCard": {
+      "care": [
+        "1800-210-9111"
+      ],
+      "l1Email": [
+        "help@getonecard.app"
+      ],
+      "l2Email": [
+        "grievances@fplabs.tech"
+      ],
+      "l3Email": [],
+      "helplineExtras": [
+        {
+          "label": "BOBCARD OneCard",
+          "values": [
+            "1800-268-7111"
+          ]
+        },
+        {
+          "label": "CSB OneCard",
+          "values": [
+            "1800-267-9111"
+          ]
+        },
+        {
+          "label": "Federal OneCard",
+          "values": [
+            "1800-268-3111"
+          ]
+        },
+        {
+          "label": "Indian Bank OneCard",
+          "values": [
+            "1800-267-4111"
+          ]
+        },
+        {
+          "label": "SBM OneCard",
+          "values": [
+            "1800-209-2111"
+          ]
+        },
+        {
+          "label": "South Indian Bank OneCard",
+          "values": [
+            "1800-267-2111"
+          ]
+        }
+      ],
+      "l1Extras": [
+        {
+          "label": "BOBCARD OneCard",
+          "emails": [
+            "bobcardone@getonecard.app"
+          ]
+        },
+        {
+          "label": "CSB OneCard",
+          "emails": [
+            "csbone@getonecard.app"
+          ]
+        },
+        {
+          "label": "Federal OneCard",
+          "emails": [
+            "fedone@getonecard.app"
+          ]
+        },
+        {
+          "label": "Indian Bank OneCard",
+          "emails": [
+            "indianbankone@getonecard.app"
+          ]
+        },
+        {
+          "label": "SBM OneCard",
+          "emails": [
+            "sbmone@getonecard.app"
+          ]
+        },
+        {
+          "label": "South Indian Bank OneCard",
+          "emails": [
+            "sibone@getonecard.app"
+          ]
+        }
+      ],
+      "l2Extras": [
+        {
+          "label": "BOBCARD OneCard",
+          "emails": [
+            "escalations@bobcard.co.in",
+            "onecard@bobcard.co.in"
+          ]
+        }
+      ],
+      "l2Note": "Escalate with the bank that issued your card.",
+      "l3Note": "Use the issuing bank’s principal nodal officer: BOBCARD, CSB, Federal Bank, Indian Bank, SBM or South Indian Bank."
+    }
+  }
+}

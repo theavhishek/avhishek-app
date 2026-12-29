@@ -3,6 +3,7 @@ node_modules/
 .expo/
 .expo-shared/
 dist/
+dist-web/
 web-build/
 coverage/
 *.tsbuildinfo

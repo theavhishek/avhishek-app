@@ -1,0 +1,615 @@
+{
+  "about": {
+    "slug": "about",
+    "title": "About this site",
+    "canonicalUrl": "https://avhishek.in/about",
+    "sections": [
+      {
+        "id": "the-short-version",
+        "heading": "The short version",
+        "blocks": [
+          {
+            "kind": "list",
+            "items": [
+              {
+                "text": "Cards I actually hold 53 cards from 22 issuers. The full list is public on cards.avhishek.in .",
+                "url": "https://cards.avhishek.in/"
+              },
+              {
+                "text": "My own statements Reviews show what a card really paid me, statement by statement."
+              },
+              {
+                "text": "Official sources first Fees, caps and offers come from the bank’s terms. When two sources disagree, I show both."
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "label": "cards.avhishek.in",
+            "url": "https://cards.avhishek.in/"
+          }
+        ]
+      },
+      {
+        "id": "who-i-am",
+        "heading": "Who I am",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "I’m Abhishek Meena. avhishek.in and cards.avhishek.in are my personal websites, and I write everything on them. I’m not a registered financial adviser, and I don’t work for any bank, card issuer or card network."
+          },
+          {
+            "kind": "paragraph",
+            "text": "The site covers credit and debit cards in India: card reviews, news and offers, devaluations, bank complaint contacts, and tools such as EMI calculators and a card bill UPI ID generator."
+          }
+        ],
+        "links": []
+      },
+      {
+        "id": "what-s-different-here",
+        "heading": "What’s different here",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "Where I use a card, the review shows what it really paid me."
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "text": "HSBC Live+ cashback ₹45,941.23 30 statements, Jul 2024 to Dec 2026"
+              },
+              {
+                "text": "IDFC FIRST Hello cashback ₹9,610.89 10 statements, Mar to Dec 2026"
+              }
+            ]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "text": "Real cards I hold 53 credit cards from 22 issuers. Search the whole list, with fees and networks, on my card portfolio .",
+                "url": "https://cards.avhishek.in/"
+              },
+              {
+                "text": "Official sources Fees, reward rates and caps come from the bank’s MITC, card terms and offer terms. Each review lists its sources."
+              },
+              {
+                "text": "Disagreements shown When a bank’s page and a partner’s page differ, I show both. The movie offers page marks these “Terms don’t agree”."
+              },
+              {
+                "text": "History kept Expired offers stay up with an Expired label, and devaluation posts show the old and new rules side by side."
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "label": "my card portfolio",
+            "url": "https://cards.avhishek.in/"
+          }
+        ]
+      },
+      {
+        "id": "how-a-review-is-made",
+        "heading": "How a review is made",
+        "blocks": [
+          {
+            "kind": "list",
+            "items": [
+              {
+                "text": "Start from the bank’s documents The MITC, the card’s terms and any offer terms."
+              },
+              {
+                "text": "Add my own use Where I hold the card: statement cashback, how points posted and what the caps meant in practice."
+              },
+              {
+                "text": "Work out the maths Reviews with caps carry a calculator, so you can check your own spend."
+              },
+              {
+                "text": "Mark what isn’t confirmed Pre-launch cards are labelled previews, and figures from reports rather than the bank say so."
+              },
+              {
+                "text": "Date it The byline shows when the page was last updated, and I change it when the content changes."
+              }
+            ]
+          }
+        ],
+        "links": []
+      },
+      {
+        "id": "how-the-site-makes-money",
+        "heading": "How the site makes money",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "Some “Apply” buttons on reviews and the card offer banners are affiliate links, so a bank or affiliate partner may pay me if you get a card through them. You pay the same either way. No bank owns, runs or approves what’s written here. The details are in the affiliate disclosure ."
+          }
+        ],
+        "links": []
+      },
+      {
+        "id": "what-this-site-doesn-t-do",
+        "heading": "What this site doesn’t do",
+        "blocks": [
+          {
+            "kind": "list",
+            "items": [
+              {
+                "text": "No financial advice It doesn’t tell you which card to get."
+              },
+              {
+                "text": "No card applications Approval and limits are decided by the bank."
+              },
+              {
+                "text": "No card details, ever It never asks for your card number, CVV, OTP, PIN or bank password."
+              }
+            ]
+          },
+          {
+            "kind": "paragraph",
+            "text": "What the site stores and which services it uses are on the privacy page ."
+          }
+        ],
+        "links": []
+      },
+      {
+        "id": "contact-and-corrections",
+        "heading": "Contact and corrections",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "Spotted a wrong fee, an old helpline or an offer that has changed? Message me on X at @the_avhishek (opens in a new tab) or Telegram at @avhishekin (opens in a new tab) with the page link and, if you have it, the bank’s source. I fix it and update the page’s date."
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "text": "X @the_avhishek Message (opens in a new tab)",
+                "url": "https://x.com/the_avhishek"
+              },
+              {
+                "text": "Telegram @avhishekin Message (opens in a new tab)",
+                "url": "https://t.me/avhishekin"
+              }
+            ]
+          },
+          {
+            "kind": "paragraph",
+            "text": "For a complaint about a bank, use the bank’s own channels first. The bank support directory lists who to contact, in order."
+          },
+          {
+            "kind": "paragraph",
+            "text": "I also post on WhatsApp, YouTube and Instagram. All my profiles are on the links page ."
+          }
+        ],
+        "links": [
+          {
+            "label": "Telegram at @avhishekin (opens in a new tab)",
+            "url": "https://t.me/avhishekin"
+          }
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "slug": "privacy",
+    "title": "Privacy",
+    "canonicalUrl": "https://avhishek.in/privacy",
+    "sections": [
+      {
+        "id": "the-short-version",
+        "heading": "The short version",
+        "blocks": [
+          {
+            "kind": "list",
+            "items": [
+              {
+                "text": "Analytics, no ads Page views are counted with Umami and Google Analytics. There are no ad networks."
+              },
+              {
+                "text": "Email only if you subscribe The Updates sign-up stores your email with Resend to send updates. Every email can unsubscribe you."
+              },
+              {
+                "text": "No accounts or payments The site never asks for card numbers, OTPs or passwords."
+              }
+            ]
+          }
+        ],
+        "links": []
+      },
+      {
+        "id": "analytics",
+        "heading": "Analytics",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "Every page loads two analytics tools, so I can see which pages people read and where they came from."
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "text": "Umami cloud.umami.is Page views"
+              },
+              {
+                "text": "Referring site"
+              },
+              {
+                "text": "Browser and device type"
+              },
+              {
+                "text": "Country"
+              }
+            ]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "text": "No cookies"
+              }
+            ]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "text": "IP address"
+              },
+              {
+                "text": "Browser details"
+              },
+              {
+                "text": "New or returning visit"
+              }
+            ]
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "text": "First-party cookies"
+              }
+            ]
+          },
+          {
+            "kind": "paragraph",
+            "text": "Google handles this data under its own privacy policy (opens in a new tab) ."
+          },
+          {
+            "kind": "paragraph",
+            "text": "I only see totals, such as how many people read a page. Neither tool is used for ads."
+          }
+        ],
+        "links": [
+          {
+            "label": "its own privacy policy (opens in a new tab)",
+            "url": "https://policies.google.com/privacy"
+          }
+        ]
+      },
+      {
+        "id": "email-updates",
+        "heading": "Email updates",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "If you type your email into “Get updates by email” on the Updates page , it’s sent to Resend , the email service that stores the subscriber list and sends the emails. I use it only to send updates from this site."
+          },
+          {
+            "kind": "paragraph",
+            "text": "Every email has an unsubscribe link. Nothing else on the site asks for your email."
+          }
+        ],
+        "links": []
+      },
+      {
+        "id": "saved-in-your-browser",
+        "heading": "Saved in your browser",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "A few settings are kept in your own browser’s storage so the site remembers them. They aren’t sent to me."
+          },
+          {
+            "kind": "paragraph",
+            "text": "Your browser’s storage Never sent to me"
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "text": "Light or dark mode Until you clear it"
+              },
+              {
+                "text": "Interface sounds on or off Until you clear it"
+              },
+              {
+                "text": "When you hid the deals bar Until you clear it"
+              },
+              {
+                "text": "Updates you’ve already seen, for the count on the Updates tab Until you clear it"
+              },
+              {
+                "text": "The banks you pick on the movie offers page Until you clear it"
+              },
+              {
+                "text": "Your search on the bank support page Until you close the tab"
+              }
+            ]
+          }
+        ],
+        "links": []
+      },
+      {
+        "id": "hosting",
+        "heading": "Hosting",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "The site is hosted on Vercel. Like any web host, Vercel processes your IP address and request details to serve pages and block abuse."
+          }
+        ],
+        "links": []
+      },
+      {
+        "id": "other-websites",
+        "heading": "Other websites",
+        "blocks": [
+          {
+            "kind": "list",
+            "items": [
+              {
+                "text": "Embedded X posts platform.twitter.com Some update posts embed a post from X. Those pages load X’s script (platform.twitter.com), which can set X’s own cookies. X’s own cookies"
+              }
+            ]
+          },
+          {
+            "kind": "paragraph",
+            "text": "When you click an affiliate link or a bank’s link, you leave this site. The bank or affiliate partner may use cookies to track the referral, under their own privacy policy."
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "text": "Their cookies"
+              }
+            ]
+          }
+        ],
+        "links": []
+      },
+      {
+        "id": "your-choices",
+        "heading": "Your choices",
+        "blocks": [
+          {
+            "kind": "list",
+            "items": [
+              {
+                "text": "A tracker blocker or your browser’s privacy settings can block the analytics. The site works the same without them."
+              },
+              {
+                "text": "To stop the emails, use the unsubscribe link in any email. To have your address removed from the list, message me."
+              }
+            ]
+          },
+          {
+            "kind": "paragraph",
+            "text": "This site will never ask for your card number, CVV, OTP, PIN or bank password. If anything claiming to be this site does, it isn’t."
+          }
+        ],
+        "links": []
+      },
+      {
+        "id": "contact",
+        "heading": "Contact",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "Questions about privacy on this site? Message me on X at @the_avhishek (opens in a new tab) or Telegram at @avhishekin (opens in a new tab) . More about who runs the site is on the about page ."
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "text": "X @the_avhishek Message (opens in a new tab)",
+                "url": "https://x.com/the_avhishek"
+              },
+              {
+                "text": "Telegram @avhishekin Message (opens in a new tab)",
+                "url": "https://t.me/avhishekin"
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "label": "Telegram at @avhishekin (opens in a new tab)",
+            "url": "https://t.me/avhishekin"
+          }
+        ]
+      }
+    ]
+  },
+  "disclaimer": {
+    "slug": "disclaimer",
+    "title": "Disclaimer and affiliate disclosure",
+    "canonicalUrl": "https://avhishek.in/disclaimer",
+    "sections": [
+      {
+        "id": "the-short-version",
+        "heading": "The short version",
+        "blocks": [
+          {
+            "kind": "list",
+            "items": [
+              {
+                "text": "Independent No bank or card issuer owns, runs or approves what’s written here."
+              },
+              {
+                "text": "Some links earn a commission If you apply through an affiliate link, I may be paid. You don’t pay anything extra."
+              },
+              {
+                "text": "Not financial advice Check the latest terms with the bank and decide what fits your own situation."
+              }
+            ]
+          }
+        ],
+        "links": []
+      },
+      {
+        "id": "who-runs-this-site",
+        "heading": "Who runs this site",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "avhishek.in and cards.avhishek.in are a personal website run by Abhishek Meena . They cover the credit cards I hold and use, card reviews, and a directory of bank customer care and complaint contacts in India."
+          }
+        ],
+        "links": []
+      },
+      {
+        "id": "affiliate-links",
+        "heading": "Affiliate links",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "Some links on this site are affiliate links. If you click one and get a card or a product, the bank, card issuer or affiliate partner may pay me a commission. You pay the same price and get the same offer as you would going to the bank directly."
+          },
+          {
+            "kind": "paragraph",
+            "text": "Which links can earn a commission"
+          },
+          {
+            "kind": "paragraph",
+            "text": "Apply now"
+          },
+          {
+            "kind": "paragraph",
+            "text": "“Apply” buttons on card reviews and the card offer banners across the site (in the “Card offers” rows and inside some news posts) may go through an affiliate partner, and the “Open CRED” and “Open slice” buttons on the CRED and slice deals page are my referral links, so treat any of them as an affiliate link. Links to sources, bank websites and other pages on this site don’t earn anything."
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "text": "Earning a commission doesn’t change what I write about a card. Reviews include the downsides, and I also cover cards that pay nothing."
+              },
+              {
+                "text": "A card being reviewed here, or having an affiliate link, doesn’t mean it’s right for you."
+              },
+              {
+                "text": "Approval, credit limits, fees and rewards are decided by the bank, not by this site."
+              }
+            ]
+          }
+        ],
+        "links": []
+      },
+      {
+        "id": "not-financial-advice",
+        "heading": "Not financial advice",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "Everything here is general information and my own experience. I’m not a registered financial adviser, and nothing on this site is a recommendation to apply for, keep or cancel any card."
+          },
+          {
+            "kind": "paragraph",
+            "text": "Before you apply, read the bank’s most important terms and conditions, and think about the fees, interest and how you’ll actually use the card. Credit cards can cost you money if you don’t pay the full bill on time."
+          }
+        ],
+        "links": []
+      },
+      {
+        "id": "accuracy",
+        "heading": "Accuracy",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "Fees, rewards, offers and contact details come from banks’ own websites and documents, and they change often. Each page shows when it was last updated or checked. If the bank’s website says something different, the bank’s website is right."
+          },
+          {
+            "kind": "paragraph",
+            "text": "Pre-launch pages describe cards before their official terms are out. They’re based on reported details and are marked as previews."
+          },
+          {
+            "kind": "paragraph",
+            "text": "Spotted something out of date? Tell me on X at @the_avhishek (opens in a new tab) or Telegram at @avhishekin (opens in a new tab) and I’ll fix it."
+          }
+        ],
+        "links": [
+          {
+            "label": "Telegram at @avhishekin (opens in a new tab)",
+            "url": "https://t.me/avhishekin"
+          }
+        ]
+      },
+      {
+        "id": "banks-and-trademarks",
+        "heading": "Banks and trademarks",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "This site isn’t affiliated with, endorsed by or officially connected to any bank, card issuer or card network, including Visa, Mastercard, RuPay and American Express. Being paid a commission through an affiliate link doesn’t change that."
+          },
+          {
+            "kind": "paragraph",
+            "text": "Bank names, logos, card names and card images belong to their owners. They’re used here only to identify the bank or card being discussed."
+          }
+        ],
+        "links": []
+      },
+      {
+        "id": "your-privacy",
+        "heading": "Your privacy",
+        "blocks": [
+          {
+            "kind": "list",
+            "items": [
+              {
+                "text": "Page views are counted with Umami and Google Analytics 4 (loaded through Google Tag Manager). There are no ad networks and no accounts."
+              },
+              {
+                "text": "If you sign up for email updates on the Updates page, your email is stored with Resend, the email service, and used only to send those updates. Every email has an unsubscribe link."
+              },
+              {
+                "text": "Your light or dark mode choice and a few other settings are saved in your own browser. They aren’t sent to me."
+              },
+              {
+                "text": "When you click an affiliate link or a bank’s link, you leave this site. The bank or affiliate partner may use cookies to track the referral, under their own privacy policy."
+              }
+            ]
+          },
+          {
+            "kind": "paragraph",
+            "text": "The full details, including which services see what, are on the privacy page ."
+          },
+          {
+            "kind": "paragraph",
+            "text": "This site will never ask for your card number, CVV, OTP, PIN or bank password. If anything claiming to be this site does, it isn’t."
+          }
+        ],
+        "links": []
+      },
+      {
+        "id": "contact",
+        "heading": "Contact",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "For questions about this site or these terms, message Abhishek Meena on X at @the_avhishek (opens in a new tab) or Telegram at @avhishekin (opens in a new tab) . Who runs the site and how reviews are made is on the about page ."
+          }
+        ],
+        "links": [
+          {
+            "label": "Telegram at @avhishekin (opens in a new tab)",
+            "url": "https://t.me/avhishekin"
+          }
+        ]
+      }
+    ]
+  }
+}
