@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=https://www.coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit configuration for the Avhishek mobile app (React Native + Expo + TypeScript).
+# Note: This file stays local and does NOT upload any code on its own.
+# Cloud PR or IDE reviews require explicit user sign-in and approval.
+
+language: "en-US"
+early_access: false
+enable_free_tier: true
+
+reviews:
+  profile: "assertive"
+  request_changes_workflow: false
+  high_level_summary: true
+  collapse_walkthrough: false
+  review_status: true
+  commit_status: true
+  auto_review:
+    enabled: true
+    drafts: false
+    auto_incremental_review: true
+    base_branches:
+      - "main"
+      - "mobile/.*"
+      - "feat/.*"
+  path_filters:
+    - "!**/*.png"
+    - "!**/*.jpg"
+    - "!**/*.webp"
+    - "!**/*.woff2"
+    - "!**/*.lock"
+    - "!**/package-lock.json"
+    - "!.agents/gsd-core/**"
+    - "!.agents/agents/**"
+    - "!.agents/skills/gsd-*/**"
+    - "!.agents/gsd-file-manifest.json"
+  path_instructions:
+    - path: "**/*.{ts,tsx}"
+      instructions: >-
+        Enforce strict TypeScript type safety (no unguarded `any`, no blind `as`
+        casts on API/storage data, explicit error handling). Flag bugs, potential
+        regressions, dead code, code duplication, unused imports, and uncleaned
+        effects/timers/listeners.
+    - path: "src/app/**/*.{ts,tsx}"
+      instructions: >-
+        Expo Router route files must remain thin wrappers delegating UI and
+        business logic to src/features/*. Flag direct fetch calls, financial
+        calculations, or heavy state logic inside route files.
+    - path: "src/features/calculators/**/*.{ts,tsx}"
+      instructions: >-
+        Strictly audit financial calculations: paise rounding (half away from
+        zero with floating-point guards), zero-interest division-by-zero safety,
+        18% GST applied to interest and processing fees (never principal),
+        closing balance equal to exact 0.00, no NaN/Infinity/-0, and Indian
+        currency grouping. Confirm pure domain modules have zero React/RN imports.
+    - path: "src/features/**/*.{ts,tsx}"
+      instructions: >-
+        Check architectural boundaries (no cross-feature internal imports; shared
+        code belongs in src/shared/). Flag WebView usage for core screens,
+        hardcoded light/dark colors outside src/shared/theme/, touch targets below
+        48dp, missing accessibility labels on icon buttons, inline .map() lists
+        inside ScrollView for large datasets, and unmemoized expensive renders.
+    - path: "src/shared/sync/**/*.{ts,tsx}"
+      instructions: >-
+        Verify runtime schema validation (e.g., zod), HTTPS-only URLs, ETag /
+        conditional caching, graceful fallback preserving prior cached data on
+        error, IST (Asia/Kolkata) timezone handling, and zero HTML scraping or
+        dynamic eval/script execution.
+    - path: "app.{json,config.ts,config.js}"
+      instructions: >-
+        Verify Android targetSdk/permissions minimization, usesCleartextTraffic
+        disabled for release, no hardcoded private secrets in EXPO_PUBLIC_* or
+        extra fields, and clean future iOS compatibility.
+  tools:
+    eslint:
+      enabled: true
+    gitleaks:
+      enabled: true
+    semgrep:
+      enabled: true
+    opengrep:
+      enabled: true
+    osvScanner:
+      enabled: true
+    reactDoctor:
+      enabled: true
+    detekt:
+      enabled: true
+    shellcheck:
+      enabled: true
+    actionlint:
+      enabled: true
+    yamllint:
+      enabled: true
+    markdownlint:
+      enabled: true
+    trivy:
+      enabled: true
+    trufflehog:
+      enabled: true
+    dotenvLint:
+      enabled: true
+
+chat:
+  auto_reply: true
