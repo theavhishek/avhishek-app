@@ -1,9 +1,9 @@
 # Project State (`STATE.md`)
 
-**Last Updated**: `2026-12-29T18:58:00Z`
+**Last Updated**: `2026-12-29T19:54:00Z`
 **Active Branch**: `feat/avhishek-mobile-app` (branched from `chore/dev-environment-setup` `bbad64d`)
-**Current Phase**: Phases 1–9 complete; Phase 10 docs complete (native Gradle APK blocked in VM by Maven Central HTTP `429`)
-**Remote Push**: None (local commits only — awaiting user approval before pushing to public GitHub)
+**Current Phase**: Phases 1–10 complete — standalone `arm64-v8a` preview APK built (`39 MB`, `debug.keystore` signed; `user/file` attachment limit is `8 MB`)
+**Remote Push**: None (local commits only — awaiting user approval before pushing or releasing on public GitHub)
 
 ## Completed Tasks
 
@@ -16,8 +16,7 @@
 
 ## Pending Tasks (Owner / Windows 11 Pro)
 
-1. **Build & install Android debug APK locally** (blocked in this VM by Maven Central HTTP `429`):
-   `npx expo prebuild --platform android` → in `android/`: `./gradlew assembleDebug -PreactNativeArchitectures=arm64-v8a` (or use `eas build --profile preview --platform android`).
+1. **Transfer & sideload preview APK**: `avhishek-v1.0.0-preview-arm64.apk` (`39 MB`) exceeds the `8 MB` `user/file` attachment limit; awaiting owner choice (GitHub Release upload vs private Drive vs local build).
 2. **Physical Android / AVD QA**: test hardware predictive back, native SQLite restart persistence, keyboard avoidance, TalkBack, UPI deep links, and cold-start speed on Windows 11 Pro AVD or physical Android phone.
 3. **Optional live sync upgrade**: review and PR `docs/website-sync-proposal/build-mobile-api.mjs` into `theavhishek/abhishek-credit-cards` (zero cost on Vercel) so portfolio/reviews/movies/pay/support/EMI/tx-charges also update live without Play releases.
 4. **Optional Firebase FCM**: create Firebase project, download `google-services.json` outside Git (see `docs/FIREBASE-SETUP.md`).
@@ -38,7 +37,7 @@
 - `npx expo export --platform android`: **PASS** (Hermes `9 MB` / 10 TTF fonts)
 - `npx expo export --platform web --output-dir dist-web`: **PASS**
 - `npx expo prebuild --platform android --no-install`: **PASS** (`AndroidManifest.xml` hardened)
-- `./gradlew assembleDebug`: **BLOCKED** (`repo.maven.apache.org` HTTP `429` in VM)
+- `./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a`: **PASS** (`39 MB` / `40,706,092` B, SHA-256 `d77fc42c…`, `apksigner` OK, embedded Hermes bundle, Google Maven Central GCS mirror + `-Xmx4096m -XX:MaxMetaspaceSize=1024m`)
 - RN-Web Chromium screenshots (19 routes/viewports + 2 scrolls): **PASS** (`0` console/page errors, `0` overflows)
 
 ## Session Handover
