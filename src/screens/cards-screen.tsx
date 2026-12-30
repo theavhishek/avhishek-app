@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Bookmark, Check, Plus, Search, Trash2, X } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,6 +14,13 @@ import {
 import { usePreferencesStore } from '@/shared/storage/store';
 import { useTheme } from '@/shared/theme';
 import { fontFamilies, radius, spacing } from '@/shared/theme/tokens';
+import {
+  AmbientBackdrop,
+  ArcChipGroup,
+  ArcWalletStack,
+  GlassSurface,
+  useArcToast,
+} from '@/shared/ui/arc';
 import { BankLogo, CardThumb } from '@/shared/ui/bank-logo';
 import {
   ActionButton,
@@ -40,6 +47,7 @@ export function CardsScreen() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { showToast } = useArcToast();
   const [tab, setTab] = useState<CardsTab>('reviews');
   const [query, setQuery] = useState('');
   const [reviewFilter, setReviewFilter] = useState<string>('All');
@@ -97,34 +105,49 @@ export function CardsScreen() {
     });
   }, [query, ownerFilter]);
 
+  const myWalletStack = useMemo(
+    () =>
+      myCards.slice(0, 4).map((c) => ({
+        id: c.id,
+        bank: c.bank,
+        name: c.card,
+        subtitle: 'In your device wallet · alerts active',
+        badge: 'YOURS',
+        onPress: () => router.push('/offers?tab=movies' as never),
+      })),
+    [myCards, router],
+  );
+
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
+      <AmbientBackdrop height={340} />
       <View style={[styles.header, { paddingTop: Math.max(insets.top, 8) + 8 }]}>
         <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
           Cards
         </Text>
-        <View
-          style={[
-            styles.searchBox,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-          ]}
-        >
-          <Search size={18} color={colors.textTertiary} />
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Search banks, cards, or categories…"
-            placeholderTextColor={colors.textTertiary}
-            style={[styles.searchInput, { color: colors.text }]}
-            returnKeyType="search"
-            accessibilityLabel="Search cards"
-          />
-          {query.length > 0 ? (
-            <Pressable onPress={() => setQuery('')} hitSlop={10} accessibilityLabel="Clear search">
-              <X size={16} color={colors.textTertiary} />
-            </Pressable>
-          ) : null}
-        </View>
+        <GlassSurface borderRadius={radius.md}>
+          <View style={styles.searchBox}>
+            <Search size={18} color={colors.textTertiary} />
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder="Search banks, cards, or categories…"
+              placeholderTextColor={colors.textTertiary}
+              style={[styles.searchInput, { color: colors.text }]}
+              returnKeyType="search"
+              accessibilityLabel="Search cards"
+            />
+            {query.length > 0 ? (
+              <Pressable
+                onPress={() => setQuery('')}
+                hitSlop={10}
+                accessibilityLabel="Clear search"
+              >
+                <X size={16} color={colors.textTertiary} />
+              </Pressable>
+            ) : null}
+          </View>
+        </GlassSurface>
         <SegmentedTabs
           value={tab}
           onChange={setTab}
@@ -141,41 +164,15 @@ export function CardsScreen() {
           data={filteredReviews}
           keyExtractor={(item) => item.slug}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingBottom: spacing.xxxl }}
+          contentContainerStyle={{ paddingBottom: spacing.xxxl + 96 }}
           ListHeaderComponent={
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.chipsRow}
-            >
-              {REVIEW_FILTERS.map((f) => {
-                const active = reviewFilter === f;
-                return (
-                  <Pressable
-                    key={f}
-                    onPress={() => setReviewFilter(f)}
-                    style={[
-                      styles.chip,
-                      {
-                        backgroundColor: active ? colors.accent : colors.surface,
-                        borderColor: active ? colors.accent : colors.border,
-                      },
-                    ]}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: active }}
-                  >
-                    <Text
-                      style={[
-                        styles.chipText,
-                        { color: active ? colors.accentInk : colors.textSecondary },
-                      ]}
-                    >
-                      {f}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </ScrollView>
+            <View style={{ paddingBottom: spacing.md }}>
+              <ArcChipGroup
+                value={reviewFilter}
+                onChange={setReviewFilter}
+                options={REVIEW_FILTERS.map((f) => ({ key: f, label: f }))}
+              />
+            </View>
           }
           ItemSeparatorComponent={Hairline}
           ListEmptyComponent={
@@ -221,7 +218,13 @@ export function CardsScreen() {
                 </View>
                 <IconTapButton
                   accessibilityLabel={isSaved ? 'Remove bookmark' : 'Save review'}
-                  onPress={() => toggleSavedReview(item.slug)}
+                  onPress={() => {
+                    toggleSavedReview(item.slug);
+                    showToast(
+                      isSaved ? 'Removed from Saved' : 'Review saved',
+                      isSaved ? 'info' : 'success',
+                    );
+                  }}
                 >
                   <Bookmark
                     size={19}
@@ -239,9 +242,13 @@ export function CardsScreen() {
         <FlatList
           data={myCards}
           keyExtractor={(item) => item.id}
-          contentContainerStyle={{ paddingBottom: spacing.xxxl, paddingHorizontal: spacing.lg }}
+          contentContainerStyle={{
+            paddingBottom: spacing.xxxl + 96,
+            paddingHorizontal: spacing.lg,
+          }}
           ListHeaderComponent={
             <View style={{ paddingVertical: spacing.md, gap: spacing.md }}>
+              {myWalletStack.length > 0 ? <ArcWalletStack cards={myWalletStack} /> : null}
               <Text style={[styles.noteText, { color: colors.textSecondary }]}>
                 Your wallet stays strictly on your device and separate from Abhishek’s own
                 collection. Only bank and card names are stored — never card numbers, CVVs, or OTPs.
@@ -271,7 +278,10 @@ export function CardsScreen() {
               </View>
               <IconTapButton
                 accessibilityLabel={`Remove ${item.bank} ${item.card}`}
-                onPress={() => removeMyCard(item.id)}
+                onPress={() => {
+                  removeMyCard(item.id);
+                  showToast(`Removed ${item.card}`, 'info');
+                }}
               >
                 <Trash2 size={18} color={colors.danger} />
               </IconTapButton>
@@ -284,9 +294,9 @@ export function CardsScreen() {
         <FlatList
           data={filteredOwner}
           keyExtractor={(item) => item.id}
-          contentContainerStyle={{ paddingBottom: spacing.xxxl }}
+          contentContainerStyle={{ paddingBottom: spacing.xxxl + 96 }}
           ListHeaderComponent={
-            <View>
+            <View style={{ paddingBottom: spacing.md }}>
               <View style={styles.ownerMetaBar}>
                 <Text style={[styles.ownerStats, { color: colors.textSecondary }]}>
                   {portfolioData.meta.cardCount} active · {portfolioData.meta.issuerCount} banks ·{' '}
@@ -296,37 +306,11 @@ export function CardsScreen() {
                   Owner’s collection ({portfolioData.meta.updated})
                 </Text>
               </View>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.chipsRow}
-              >
-                {OWNER_FILTERS.map((f) => {
-                  const active = ownerFilter === f;
-                  return (
-                    <Pressable
-                      key={f}
-                      onPress={() => setOwnerFilter(f)}
-                      style={[
-                        styles.chip,
-                        {
-                          backgroundColor: active ? colors.accent : colors.surface,
-                          borderColor: active ? colors.accent : colors.border,
-                        },
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.chipText,
-                          { color: active ? colors.accentInk : colors.textSecondary },
-                        ]}
-                      >
-                        {f}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </ScrollView>
+              <ArcChipGroup
+                value={ownerFilter}
+                onChange={setOwnerFilter}
+                options={OWNER_FILTERS.map((f) => ({ key: f, label: f }))}
+              />
             </View>
           }
           ItemSeparatorComponent={Hairline}
@@ -391,8 +375,6 @@ const styles = StyleSheet.create({
   },
   searchBox: {
     minHeight: 46,
-    borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: spacing.md,
@@ -403,22 +385,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.sans,
     fontSize: 15,
     paddingVertical: 10,
-  },
-  chipsRow: {
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
-    gap: spacing.sm,
-  },
-  chip: {
-    minHeight: 38,
-    paddingHorizontal: 14,
-    borderRadius: radius.pill,
-    borderWidth: StyleSheet.hairlineWidth,
-    justifyContent: 'center',
-  },
-  chipText: {
-    fontFamily: fontFamilies.sansSemi,
-    fontSize: 13,
   },
   reviewItem: {
     flexDirection: 'row',

@@ -5,6 +5,7 @@ import { calculateLoan, calculateNoCostEmi, noCostVerdict, prepaymentPlan } from
 import { computeTxCharge, resolveTxRule } from './tx-charges.ts';
 import { evaluateMovieOffer, rankMovieEvaluations } from './movie-offers.ts';
 import { buildSafeUpiId, buildUpiPaymentUri, extractUpiBankSpecs } from './upi.ts';
+import { getCardCalculator } from './card-calcs.ts';
 import { dealFigure, dropStatus, isBestDeal } from './deals.ts';
 
 test('Loan EMI invariant checks: ₹10L @ 10.5% for 5 years', () => {
@@ -208,4 +209,48 @@ test('Deals core: figure, best deal threshold, and IST window status', () => {
   assert.equal(isBestDeal(drop.deals[0]!, drop), true);
   const midDayIst = Date.UTC(2026, 11, 29, 6, 30); // 12:00 IST
   assert.equal(dropStatus(drop, midDayIst), 'live');
+});
+
+test('Per-card calculators: HSBC Live+, Kiwi, Swiggy HDFC, PhonePe HDFC, BoBCARD, IDFC FIRST Hello', () => {
+  // HSBC Live+ 10% cap at ₹1,200 + 1.5% other + ₹2L waiver
+  const hsbc = getCardCalculator('hsbc-live-plus')!;
+  const hsbcCap = hsbc.compute({ accel: 15000, other: 5000 }, false);
+  assert.equal(hsbcCap.headlineValue, '₹1,275');
+  assert.equal(hsbcCap.pools[0]?.used, 1200);
+  assert.ok(hsbcCap.verdict.includes('₹3,000'));
+
+  // IndusInd Kiwi whole ₹100 rounding & Neon vs Free comparison
+  const kiwi = getCardCalculator('indusind-kiwi-credit-card')!;
+  const kiwiLight = kiwi.compute({ qr: 5000, online: 1000, limit: 75000, size: 250 }, false);
+  assert.ok(kiwiLight.headlineLabel.includes('Stay free'));
+  const kiwiHeavy = kiwi.compute({ qr: 13000, online: 3000, limit: 150000, size: 500 }, false);
+  assert.ok(kiwiHeavy.headlineLabel.includes('Neon'));
+
+  // Swiggy HDFC Ornge vs BLCK caps
+  const swiggy = getCardCalculator('swiggy-hdfc-ornge-blck-credit-card')!;
+  const swiggyBal = swiggy.compute({ swiggy: 10000, online: 20000, other: 12000 }, false);
+  assert.equal(swiggyBal.pools[1]?.used, 1000); // BLCK 10% of 10k
+  assert.equal(swiggyBal.pools[2]?.used, 1000); // BLCK 5% of 20k
+  assert.ok(swiggyBal.verdict.includes('BLCK'));
+
+  // PhonePe HDFC Ultimo vs Uno
+  const pp = getCardCalculator('phonepe-hdfc-ultimo-uno-credit-card')!;
+  const ppSweet = pp.compute({ phonepe: 10000, online: 10000, upi: 15000 }, false);
+  assert.equal(ppSweet.headlineValue, '₹1,650'); // 1000 + 500 + 150
+
+  // BoBCARD Cashback: ≥4 txn rule & forex cost with 18% GST
+  const bob = getCardCalculator('bobcard-cashback-credit-card')!;
+  const bobNo4 = bob.compute({ online: 20000, offline: 0, intl: 0 }, false);
+  assert.equal(bobNo4.headlineValue, '₹200'); // 1% base only when <4 txns
+  const bob4 = bob.compute({ online: 40000, offline: 0, intl: 0 }, true);
+  assert.equal(bob4.headlineValue, '₹1,900'); // 1% of 40k (400) + capped 1500
+  const bobFx = bob.compute({ online: 0, offline: 0, intl: 10000 }, true);
+  assert.equal(bobFx.compareValue, '₹413'); // 10000 * 3.5% * 1.18
+
+  // IDFC FIRST Hello Cashback: 3%/5% slab, ₹1,000 online cap, utility fee >₹20k
+  const idfc = getCardCalculator('idfc-first-hello-cashback-credit-card')!;
+  const idfcLow = idfc.compute({ online: 8000, offline: 0, utilities: 0 }, false);
+  assert.equal(idfcLow.headlineValue, '₹240');
+  const idfcHigh = idfc.compute({ online: 24000, offline: 10000, utilities: 25000 }, false);
+  assert.ok(idfcHigh.verdict.includes('Utility spend >₹20,000'));
 });

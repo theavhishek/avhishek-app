@@ -21,6 +21,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AvhishekThemeProvider, useTheme } from '@/shared/theme';
 import { fontFamilies } from '@/shared/theme/tokens';
+import { ArcToastProvider } from '@/shared/ui/arc';
 import { mapWebsitePathToAppRoute } from '@/shared/utils/links';
 
 SplashScreen.preventAutoHideAsync().catch(() => {
@@ -130,7 +131,9 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
           <AvhishekThemeProvider>
-            <RootNavigator />
+            <ArcToastProvider>
+              <RootNavigator />
+            </ArcToastProvider>
           </AvhishekThemeProvider>
         </QueryClientProvider>
       </SafeAreaProvider>

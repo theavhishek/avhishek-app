@@ -1,24 +1,34 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
-import {
-  Bookmark,
-  ChevronDown,
-  ChevronRight,
-  ChevronUp,
-  ExternalLink,
-  Share2,
-} from 'lucide-react-native';
+import { Bookmark, ChevronRight, ExternalLink, Share2 } from 'lucide-react-native';
+import Animated, {
+  Extrapolation,
+  interpolate,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+} from 'react-native-reanimated';
 
+import { getCardCalculator } from '@/features/calculators/core/card-calcs';
 import { formatDateDisplay } from '@/shared/formatting/dates';
 import { useLiveContent } from '@/shared/sync/hooks';
 import { reviewsData } from '@/shared/sync/repository';
 import { usePreferencesStore } from '@/shared/storage/store';
 import { useTheme } from '@/shared/theme';
 import { READING_SCALE_MULTIPLIER, fontFamilies, radius, spacing } from '@/shared/theme/tokens';
+import {
+  AmbientBackdrop,
+  ArcAccordion,
+  ArcPressable,
+  GlassSurface,
+  useArcToast,
+} from '@/shared/ui/arc';
 import { BankLogo } from '@/shared/ui/bank-logo';
 import { StructuredSectionView } from '@/shared/ui/article-content';
+import { CardRewardCalculator } from '@/shared/ui/card-reward-calc';
 import {
   ActionButton,
   EmptyState,
@@ -26,12 +36,20 @@ import {
   IconTapButton,
   StatusBadge,
 } from '@/shared/ui/primitives';
-import { openWebLink, shareCanonicalUrl } from '@/shared/utils/actions';
+import {
+  isInternalAppLink,
+  openWebLink,
+  shareCanonicalUrl,
+  useSmartLink,
+} from '@/shared/utils/actions';
 
 export default function CardReviewDetailRoute() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const { colors } = useTheme();
   const router = useRouter();
+  const smartLink = useSmartLink();
+  const { showToast } = useArcToast();
+  const reduced = useReducedMotion();
   const { data } = useLiveContent();
 
   const readingScale = usePreferencesStore((s) => s.readingScale);
@@ -40,8 +58,22 @@ export default function CardReviewDetailRoute() {
   const recordReading = usePreferencesStore((s) => s.recordReading);
 
   const review = useMemo(() => reviewsData.find((r) => r.slug === slug), [slug]);
+  const cardCalc = useMemo(() => (slug ? getCardCalculator(slug) : null), [slug]);
   const [openIds, setOpenIds] = useState<Record<string, boolean>>({});
   const [openFaqs, setOpenFaqs] = useState<Record<number, boolean>>({});
+
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler({
+    onScroll: (e) => {
+      scrollY.set(e.contentOffset.y);
+    },
+  });
+  const heroStyle = useAnimatedStyle(() => {
+    if (reduced) return {};
+    const ty = interpolate(scrollY.get(), [-120, 0, 240], [-42, 0, 68], Extrapolation.CLAMP);
+    const scale = interpolate(scrollY.get(), [-120, 0, 240], [1.14, 1, 1.06], Extrapolation.CLAMP);
+    return { transform: [{ translateY: ty }, { scale }] };
+  });
 
   useEffect(() => {
     if (review) {
@@ -77,9 +109,17 @@ export default function CardReviewDetailRoute() {
   const scale = READING_SCALE_MULTIPLIER[readingScale];
 
   const toggleSec = (id: string) => setOpenIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  const handleBookmark = () => {
+    toggleSavedReview(review.slug);
+    showToast(
+      isSaved ? 'Removed from Saved' : 'Review saved offline',
+      isSaved ? 'info' : 'success',
+    );
+  };
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
+      <AmbientBackdrop height={360} />
       <Stack.Screen
         options={{
           title: review.kind === 'account' ? 'Account Review' : 'Card Review',
@@ -87,7 +127,7 @@ export default function CardReviewDetailRoute() {
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <IconTapButton
                 accessibilityLabel={isSaved ? 'Remove bookmark' : 'Save review'}
-                onPress={() => toggleSavedReview(review.slug)}
+                onPress={handleBookmark}
               >
                 <Bookmark
                   size={20}
@@ -106,14 +146,22 @@ export default function CardReviewDetailRoute() {
         }}
       />
 
-      <ScrollView contentContainerStyle={{ paddingBottom: spacing.xxxl + 24 }}>
+      <Animated.ScrollView
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        contentContainerStyle={{ paddingBottom: spacing.xxxl + 36 }}
+      >
         {review.imageUrl ? (
-          <Image
-            source={{ uri: review.imageUrl }}
-            style={[styles.heroImg, { backgroundColor: colors.surfaceMuted }]}
-            contentFit="cover"
-            cachePolicy="memory-disk"
-          />
+          <View style={[styles.heroClip, { backgroundColor: colors.surfaceMuted }]}>
+            <Animated.View style={[StyleSheet.absoluteFill, heroStyle]}>
+              <Image
+                source={{ uri: review.imageUrl }}
+                style={StyleSheet.absoluteFill}
+                contentFit="cover"
+                cachePolicy="memory-disk"
+              />
+            </Animated.View>
+          </View>
         ) : null}
 
         <View style={styles.content}>
@@ -135,19 +183,16 @@ export default function CardReviewDetailRoute() {
           </Text>
 
           {review.feeSummary ? (
-            <View
-              style={[
-                styles.feeBox,
-                { backgroundColor: colors.surface, borderColor: colors.border },
-              ]}
-            >
-              <Text style={[styles.feeLabel, { color: colors.textTertiary }]}>
-                FEES & KEY NUMBERS
-              </Text>
-              <Text style={[styles.feeVal, { color: colors.text }]} selectable>
-                {review.feeSummary}
-              </Text>
-            </View>
+            <GlassSurface borderRadius={radius.lg}>
+              <View style={styles.feeBox}>
+                <Text style={[styles.feeLabel, { color: colors.textTertiary }]}>
+                  FEES & KEY NUMBERS
+                </Text>
+                <Text style={[styles.feeVal, { color: colors.text }]} selectable>
+                  {review.feeSummary}
+                </Text>
+              </View>
+            </GlassSurface>
           ) : null}
 
           {/* Verdict upfront */}
@@ -155,7 +200,7 @@ export default function CardReviewDetailRoute() {
             <View
               style={[
                 styles.verdictBox,
-                { backgroundColor: colors.accentSoft, borderColor: colors.border },
+                { backgroundColor: colors.accentSoft, borderColor: colors.glassBorder },
               ]}
             >
               <Text style={[styles.verdictLabel, { color: colors.accentText }]}>QUICK VERDICT</Text>
@@ -190,24 +235,22 @@ export default function CardReviewDetailRoute() {
             </View>
           ) : null}
 
+          {/* Embedded native interactive reward calculator — zero redirect to website! */}
+          {cardCalc ? <CardRewardCalculator spec={cardCalc} /> : null}
+
           {/* Related updates automatically synced via reviews: [slug] */}
           {relatedUpdates.length > 0 ? (
             <View style={styles.sectionBlock}>
               <Text style={[styles.subTitle, { color: colors.text }]}>
                 Latest updates on this card
               </Text>
-              <View
-                style={[
-                  styles.groupBox,
-                  { backgroundColor: colors.surface, borderColor: colors.border },
-                ]}
-              >
+              <GlassSurface borderRadius={radius.xl}>
                 {relatedUpdates.map((u, idx) => (
                   <View key={u.slug}>
                     {idx > 0 ? <Hairline /> : null}
-                    <Pressable
+                    <ArcPressable
                       onPress={() => router.push(`/updates/${u.slug}` as never)}
-                      android_ripple={{ color: colors.ripple }}
+                      scaleTo={0.98}
                       style={styles.relatedRow}
                     >
                       <View style={{ flex: 1, gap: 2 }}>
@@ -222,22 +265,17 @@ export default function CardReviewDetailRoute() {
                         </Text>
                       </View>
                       <ChevronRight size={17} color={colors.textTertiary} />
-                    </Pressable>
+                    </ArcPressable>
                   </View>
                 ))}
-              </View>
+              </GlassSurface>
             </View>
           ) : null}
 
-          {/* Expandable editorial sections */}
+          {/* Expandable editorial sections (@uiarc Accordion) */}
           <View style={styles.sectionBlock}>
             <Text style={[styles.subTitle, { color: colors.text }]}>Full review breakdown</Text>
-            <View
-              style={[
-                styles.groupBox,
-                { backgroundColor: colors.surface, borderColor: colors.border },
-              ]}
-            >
+            <GlassSurface borderRadius={radius.xl}>
               {review.sections
                 .filter((s) => !/^verdict$/i.test(s.heading))
                 .map((sec, idx) => {
@@ -245,62 +283,34 @@ export default function CardReviewDetailRoute() {
                   return (
                     <View key={sec.id}>
                       {idx > 0 ? <Hairline /> : null}
-                      <Pressable
-                        onPress={() => toggleSec(sec.id)}
-                        android_ripple={{ color: colors.ripple }}
-                        style={styles.accordionHead}
-                        accessibilityRole="button"
-                        accessibilityState={{ expanded: isOpen }}
+                      <ArcAccordion
+                        title={sec.heading}
+                        open={isOpen}
+                        onToggle={() => toggleSec(sec.id)}
                       >
-                        <Text style={[styles.accordionTitle, { color: colors.text }]}>
-                          {sec.heading}
-                        </Text>
-                        {isOpen ? (
-                          <ChevronUp size={18} color={colors.textSecondary} />
-                        ) : (
-                          <ChevronDown size={18} color={colors.textSecondary} />
-                        )}
-                      </Pressable>
-                      {isOpen ? (
-                        <View style={styles.accordionBody}>
-                          <StructuredSectionView section={sec} scale={scale} />
-                        </View>
-                      ) : null}
+                        <StructuredSectionView section={sec} scale={scale} />
+                      </ArcAccordion>
                     </View>
                   );
                 })}
-            </View>
+            </GlassSurface>
           </View>
 
-          {/* FAQs */}
+          {/* FAQs (@uiarc Accordion) */}
           {review.faqs.length > 0 ? (
             <View style={styles.sectionBlock}>
               <Text style={[styles.subTitle, { color: colors.text }]}>Frequently asked</Text>
-              <View
-                style={[
-                  styles.groupBox,
-                  { backgroundColor: colors.surface, borderColor: colors.border },
-                ]}
-              >
+              <GlassSurface borderRadius={radius.xl}>
                 {review.faqs.map((faq, idx) => {
                   const open = Boolean(openFaqs[idx]);
                   return (
                     <View key={idx}>
                       {idx > 0 ? <Hairline /> : null}
-                      <Pressable
-                        onPress={() => setOpenFaqs((p) => ({ ...p, [idx]: !p[idx] }))}
-                        style={styles.accordionHead}
+                      <ArcAccordion
+                        title={faq.question}
+                        open={open}
+                        onToggle={() => setOpenFaqs((p) => ({ ...p, [idx]: !p[idx] }))}
                       >
-                        <Text style={[styles.accordionTitle, { color: colors.text }]}>
-                          {faq.question}
-                        </Text>
-                        {open ? (
-                          <ChevronUp size={18} color={colors.textSecondary} />
-                        ) : (
-                          <ChevronDown size={18} color={colors.textSecondary} />
-                        )}
-                      </Pressable>
-                      {open ? (
                         <Text
                           style={[
                             styles.faqAns,
@@ -309,58 +319,58 @@ export default function CardReviewDetailRoute() {
                         >
                           {faq.answer}
                         </Text>
-                      ) : null}
+                      </ArcAccordion>
                     </View>
+                  );
+                })}
+              </GlassSurface>
+            </View>
+          ) : null}
+
+          {/* Official sources — internal avhishek.in links stay inside app */}
+          {review.officialSources.length > 0 ? (
+            <View style={styles.sectionBlock}>
+              <Text style={[styles.subTitle, { color: colors.text }]}>Official bank sources</Text>
+              <View style={{ gap: spacing.sm }}>
+                {review.officialSources.map((src) => {
+                  const isInternal = isInternalAppLink(src.url);
+                  return (
+                    <Pressable
+                      key={src.url}
+                      onPress={() => smartLink(src.url)}
+                      style={[styles.sourceRow, { borderColor: colors.border }]}
+                    >
+                      <Text
+                        style={{
+                          flex: 1,
+                          fontFamily: fontFamilies.sansMedium,
+                          fontSize: 13.5,
+                          color: colors.accentText,
+                        }}
+                        numberOfLines={2}
+                      >
+                        {src.label}
+                      </Text>
+                      {isInternal ? (
+                        <ChevronRight size={15} color={colors.accentText} />
+                      ) : (
+                        <ExternalLink size={15} color={colors.accentText} />
+                      )}
+                    </Pressable>
                   );
                 })}
               </View>
             </View>
           ) : null}
-
-          {/* Official sources */}
-          {review.officialSources.length > 0 ? (
-            <View style={styles.sectionBlock}>
-              <Text style={[styles.subTitle, { color: colors.text }]}>Official bank sources</Text>
-              <View style={{ gap: spacing.sm }}>
-                {review.officialSources.map((src) => (
-                  <Pressable
-                    key={src.url}
-                    onPress={() => openWebLink(src.url)}
-                    style={[styles.sourceRow, { borderColor: colors.border }]}
-                  >
-                    <Text
-                      style={{
-                        flex: 1,
-                        fontFamily: fontFamilies.sansMedium,
-                        fontSize: 13.5,
-                        color: colors.accentText,
-                      }}
-                      numberOfLines={2}
-                    >
-                      {src.label}
-                    </Text>
-                    <ExternalLink size={15} color={colors.accentText} />
-                  </Pressable>
-                ))}
-              </View>
-            </View>
-          ) : null}
-
-          <ActionButton
-            label="Open full interactive review on avhishek.in"
-            variant="outline"
-            onPress={() => openWebLink(review.canonicalUrl)}
-            icon={<ExternalLink size={15} color={colors.text} />}
-          />
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  heroImg: { width: '100%', height: 210 },
+  heroClip: { width: '100%', height: 224, overflow: 'hidden' },
   content: {
     padding: spacing.lg,
     gap: spacing.lg,
@@ -382,9 +392,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.5,
   },
   feeBox: {
-    padding: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
+    padding: spacing.md + 2,
     gap: 4,
   },
   feeLabel: {
@@ -400,8 +408,8 @@ const styles = StyleSheet.create({
   },
   verdictBox: {
     padding: spacing.lg,
-    borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.lg,
+    borderWidth: 1,
     gap: 6,
   },
   verdictLabel: {
@@ -424,11 +432,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     letterSpacing: -0.3,
   },
-  groupBox: {
-    borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    overflow: 'hidden',
-  },
   relatedRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -445,36 +448,16 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 19,
   },
-  accordionHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md + 2,
-    minHeight: 54,
-  },
-  accordionTitle: {
-    flex: 1,
-    fontFamily: fontFamilies.sansSemi,
-    fontSize: 15,
-  },
-  accordionBody: {
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.lg,
-  },
   faqAns: {
     fontFamily: fontFamilies.sans,
     lineHeight: 22,
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.lg,
   },
   sourceRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
     padding: spacing.md,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
     minHeight: 48,
   },

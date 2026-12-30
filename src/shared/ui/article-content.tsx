@@ -1,10 +1,11 @@
-import { ExternalLink } from 'lucide-react-native';
+import { ChevronRight, ExternalLink } from 'lucide-react-native';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { ContentSection } from '../sync/repository';
 import { useTheme } from '../theme';
 import { fontFamilies, radius, spacing } from '../theme/tokens';
-import { openWebLink } from '../utils/actions';
+import { useSmartLink } from '../utils/actions';
+import { mapWebsitePathToAppRoute } from '../utils/links';
 import { parseInlineMarkdown, parseMarkdownBlocks } from '../utils/markdown';
 
 function InlineText({
@@ -17,6 +18,7 @@ function InlineText({
   lineHeight: number;
 }) {
   const { colors } = useTheme();
+  const smartLink = useSmartLink();
   const segs = parseInlineMarkdown(text);
   return (
     <Text style={{ fontFamily: fontFamilies.sans, fontSize, lineHeight, color: colors.text }}>
@@ -24,7 +26,7 @@ function InlineText({
         seg.url ? (
           <Text
             key={idx}
-            onPress={() => openWebLink(seg.url!)}
+            onPress={() => smartLink(seg.url!)}
             style={{ color: colors.accentText, textDecorationLine: 'underline' }}
           >
             {seg.text}
@@ -196,6 +198,7 @@ export function StructuredSectionView({
   scale?: number;
 }) {
   const { colors } = useTheme();
+  const smartLink = useSmartLink();
   const bodySize = Math.round(15 * scale);
   const lineH = Math.round(23 * scale);
 
@@ -261,7 +264,7 @@ export function StructuredSectionView({
                       lineHeight: lineH,
                       color: item.url ? colors.accentText : colors.textSecondary,
                     }}
-                    onPress={item.url ? () => openWebLink(item.url!) : undefined}
+                    onPress={item.url ? () => smartLink(item.url!) : undefined}
                   >
                     {item.text}
                   </Text>
@@ -280,28 +283,38 @@ export function StructuredSectionView({
 
       {section.links.length > 0 && section.blocks.length === 0 ? (
         <View style={{ gap: spacing.sm }}>
-          {section.links.map((l) => (
-            <Pressable
-              key={l.url}
-              onPress={() => openWebLink(l.url)}
-              android_ripple={{ color: colors.ripple }}
-              style={[styles.linkRow, { borderColor: colors.border }]}
-              accessibilityRole="link"
-            >
-              <Text
-                style={{
-                  flex: 1,
-                  fontFamily: fontFamilies.sansMedium,
-                  fontSize: 14,
-                  color: colors.accentText,
-                }}
-                numberOfLines={2}
+          {section.links.map((l) => {
+            const isInternal = Boolean(
+              (l.url.startsWith('/') || /avhishek\.in/i.test(l.url)) &&
+              mapWebsitePathToAppRoute(l.url),
+            );
+            return (
+              <Pressable
+                key={l.url}
+                onPress={() => smartLink(l.url)}
+                android_ripple={{ color: colors.ripple }}
+                style={[styles.linkRow, { borderColor: colors.border }]}
+                accessibilityRole={isInternal ? 'button' : 'link'}
               >
-                {l.label}
-              </Text>
-              <ExternalLink size={16} color={colors.accentText} />
-            </Pressable>
-          ))}
+                <Text
+                  style={{
+                    flex: 1,
+                    fontFamily: fontFamilies.sansMedium,
+                    fontSize: 14,
+                    color: colors.accentText,
+                  }}
+                  numberOfLines={2}
+                >
+                  {l.label}
+                </Text>
+                {isInternal ? (
+                  <ChevronRight size={16} color={colors.accentText} />
+                ) : (
+                  <ExternalLink size={16} color={colors.accentText} />
+                )}
+              </Pressable>
+            );
+          })}
         </View>
       ) : null}
     </View>

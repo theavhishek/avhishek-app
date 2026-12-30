@@ -99,7 +99,7 @@ export default function UnifiedSearchRoute() {
           key: `upd-${u.slug}`,
           group: 'Updates',
           title: u.title,
-          subtitle: `${u.category} · ${u.issuer || ''}`,
+          subtitle: [u.category, u.issuer].filter(Boolean).join(' · '),
           route: `/updates/${u.slug}`,
         });
       }

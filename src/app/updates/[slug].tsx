@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -11,7 +10,7 @@ import {
 } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
-import { Bookmark, CalendarClock, ExternalLink, Share2, Type } from 'lucide-react-native';
+import { Bookmark, ChevronRight, ExternalLink, Share2, Type } from 'lucide-react-native';
 
 import { formatDateDisplay } from '@/shared/formatting/dates';
 import { useLiveContent } from '@/shared/sync/hooks';
@@ -25,10 +24,18 @@ import {
   spacing,
   type ReadingScale,
 } from '@/shared/theme/tokens';
+import {
+  AmbientBackdrop,
+  ArcPressable,
+  ArcSkeleton,
+  ArcStatusDot,
+  GlassSurface,
+  useArcToast,
+} from '@/shared/ui/arc';
 import { BankLogo } from '@/shared/ui/bank-logo';
 import { NativeMarkdownView } from '@/shared/ui/article-content';
-import { ActionButton, EmptyState, IconTapButton, StatusBadge } from '@/shared/ui/primitives';
-import { openWebLink, shareCanonicalUrl } from '@/shared/utils/actions';
+import { EmptyState, IconTapButton, StatusBadge } from '@/shared/ui/primitives';
+import { isInternalAppLink, shareCanonicalUrl, useSmartLink } from '@/shared/utils/actions';
 
 const SCALES: ReadingScale[] = ['small', 'default', 'large'];
 
@@ -36,6 +43,8 @@ export default function UpdateDetailRoute() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const { colors } = useTheme();
   const router = useRouter();
+  const smartLink = useSmartLink();
+  const { showToast } = useArcToast();
   const { data } = useLiveContent();
 
   const readingScale = usePreferencesStore((s) => s.readingScale);
@@ -100,7 +109,17 @@ export default function UpdateDetailRoute() {
 
   const cycleScale = () => {
     const nextIdx = (SCALES.indexOf(readingScale) + 1) % SCALES.length;
-    setReadingScale(SCALES[nextIdx] ?? 'default');
+    const nextScale = SCALES[nextIdx] ?? 'default';
+    setReadingScale(nextScale);
+    showToast(`Text size: ${nextScale}`, 'info');
+  };
+
+  const handleBookmark = () => {
+    toggleSavedUpdate(item.slug);
+    showToast(
+      isSaved ? 'Removed from Saved' : 'Saved for offline reading',
+      isSaved ? 'info' : 'success',
+    );
   };
 
   const handleScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -120,6 +139,7 @@ export default function UpdateDetailRoute() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
+      <AmbientBackdrop height={300} />
       <Stack.Screen
         options={{
           title: 'Update',
@@ -133,7 +153,7 @@ export default function UpdateDetailRoute() {
               </IconTapButton>
               <IconTapButton
                 accessibilityLabel={isSaved ? 'Remove bookmark' : 'Save update'}
-                onPress={() => toggleSavedUpdate(item.slug)}
+                onPress={handleBookmark}
               >
                 <Bookmark
                   size={20}
@@ -165,7 +185,7 @@ export default function UpdateDetailRoute() {
       <ScrollView
         onScroll={handleScroll}
         scrollEventThrottle={32}
-        contentContainerStyle={{ paddingBottom: spacing.xxxl + 24 }}
+        contentContainerStyle={{ paddingBottom: spacing.xxxl + 32 }}
       >
         <View style={styles.content}>
           <View style={styles.metaRow}>
@@ -196,27 +216,26 @@ export default function UpdateDetailRoute() {
             ) : null}
           </View>
 
-          {/* Effective dates callout (clearly distinguished from publish date) */}
+          {/* Effective dates frosted callout (clearly distinguished from publish date) */}
           {item.effective?.length ? (
-            <View
-              style={[
-                styles.effectiveBox,
-                { backgroundColor: colors.dangerSoft, borderColor: colors.border },
-              ]}
-            >
-              <CalendarClock size={18} color={colors.danger} style={{ marginTop: 2 }} />
-              <View style={{ flex: 1, gap: 4 }}>
-                <Text style={[styles.effTag, { color: colors.danger }]}>EFFECTIVE DATES (IST)</Text>
-                {item.effective.map((eff, i) => (
-                  <Text key={i} style={[styles.effLine, { color: colors.text }]}>
-                    <Text style={{ fontFamily: fontFamilies.monoSemi }}>
-                      {formatDateDisplay(eff.date)}:
-                    </Text>{' '}
-                    {eff.label}
+            <GlassSurface borderRadius={radius.lg} style={styles.effectiveGlass}>
+              <View style={styles.effectiveBox}>
+                <ArcStatusDot color={colors.danger} size={7} pulse />
+                <View style={{ flex: 1, gap: 4 }}>
+                  <Text style={[styles.effTag, { color: colors.danger }]}>
+                    EFFECTIVE DATES (IST)
                   </Text>
-                ))}
+                  {item.effective.map((eff, i) => (
+                    <Text key={i} style={[styles.effLine, { color: colors.text }]}>
+                      <Text style={{ fontFamily: fontFamilies.monoSemi }}>
+                        {formatDateDisplay(eff.date)}:
+                      </Text>{' '}
+                      {eff.label}
+                    </Text>
+                  ))}
+                </View>
               </View>
-            </View>
+            </GlassSurface>
           ) : null}
 
           {item.image?.src ? (
@@ -241,9 +260,15 @@ export default function UpdateDetailRoute() {
             </Text>
           ) : null}
 
-          {/* Native Markdown body */}
+          {/* Native Markdown body with ArcSkeleton loader */}
           {loadingMd ? (
-            <ActivityIndicator color={colors.accent} style={{ paddingVertical: spacing.xl }} />
+            <View style={{ gap: spacing.sm, paddingVertical: spacing.md }}>
+              <ArcSkeleton width="92%" height={15} />
+              <ArcSkeleton width="100%" height={15} />
+              <ArcSkeleton width="84%" height={15} />
+              <ArcSkeleton width="96%" height={15} style={{ marginTop: spacing.xs }} />
+              <ArcSkeleton width="72%" height={15} />
+            </View>
           ) : markdown ? (
             <NativeMarkdownView markdown={markdown} scale={scale} />
           ) : null}
@@ -253,63 +278,65 @@ export default function UpdateDetailRoute() {
             <View style={{ gap: spacing.sm, marginTop: spacing.md }}>
               <Text style={[styles.subHead, { color: colors.text }]}>Related card reviews</Text>
               {relatedReviews.map((r) => (
-                <Pressable
+                <ArcPressable
                   key={r.slug}
                   onPress={() => router.push(`/cards/${r.slug}` as never)}
-                  style={[
-                    styles.sourceRow,
-                    { backgroundColor: colors.surface, borderColor: colors.border },
-                  ]}
+                  scaleTo={0.98}
                 >
-                  <Text
-                    style={{
-                      flex: 1,
-                      fontFamily: fontFamilies.sansSemi,
-                      fontSize: 14,
-                      color: colors.text,
-                    }}
-                  >
-                    {r.shortTitle}
-                  </Text>
-                  <StatusBadge label="Read review" tone="accent" />
-                </Pressable>
+                  <GlassSurface borderRadius={radius.lg} style={styles.sourceRow}>
+                    <Text
+                      style={{
+                        flex: 1,
+                        fontFamily: fontFamilies.sansSemi,
+                        fontSize: 14,
+                        color: colors.text,
+                      }}
+                    >
+                      {r.shortTitle}
+                    </Text>
+                    <StatusBadge label="Read review" tone="accent" />
+                  </GlassSurface>
+                </ArcPressable>
               ))}
             </View>
           ) : null}
 
-          {/* Official sources */}
+          {/* Official sources — internal avhishek.in links open natively */}
           {item.sources?.length ? (
             <View style={{ gap: spacing.sm, marginTop: spacing.md }}>
-              <Text style={[styles.subHead, { color: colors.text }]}>Sources</Text>
-              {item.sources.map((src) => (
-                <Pressable
-                  key={src.url}
-                  onPress={() => openWebLink(src.url)}
-                  style={[styles.sourceRow, { borderColor: colors.border }]}
-                >
-                  <Text
-                    style={{
-                      flex: 1,
-                      fontFamily: fontFamilies.sansMedium,
-                      fontSize: 13.5,
-                      color: colors.accentText,
-                    }}
-                    numberOfLines={2}
+              <Text style={[styles.subHead, { color: colors.text }]}>Official sources</Text>
+              {item.sources.map((src) => {
+                const isInternal = isInternalAppLink(src.url);
+                return (
+                  <Pressable
+                    key={src.url}
+                    onPress={() => smartLink(src.url)}
+                    style={[
+                      styles.sourceRow,
+                      { borderColor: colors.border, borderWidth: StyleSheet.hairlineWidth },
+                    ]}
                   >
-                    {src.label}
-                  </Text>
-                  <ExternalLink size={15} color={colors.accentText} />
-                </Pressable>
-              ))}
+                    <Text
+                      style={{
+                        flex: 1,
+                        fontFamily: fontFamilies.sansMedium,
+                        fontSize: 13.5,
+                        color: colors.accentText,
+                      }}
+                      numberOfLines={2}
+                    >
+                      {src.label}
+                    </Text>
+                    {isInternal ? (
+                      <ChevronRight size={15} color={colors.accentText} />
+                    ) : (
+                      <ExternalLink size={15} color={colors.accentText} />
+                    )}
+                  </Pressable>
+                );
+              })}
             </View>
           ) : null}
-
-          <ActionButton
-            label="View original post on avhishek.in"
-            variant="outline"
-            onPress={() => openWebLink(canonicalUrl)}
-            icon={<ExternalLink size={15} color={colors.text} />}
-          />
         </View>
       </ScrollView>
     </View>
@@ -330,12 +357,14 @@ const styles = StyleSheet.create({
   },
   datesLine: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
   dateText: { fontFamily: fontFamilies.mono, fontSize: 11.5 },
+  effectiveGlass: {
+    borderRadius: radius.lg,
+  },
   effectiveBox: {
     flexDirection: 'row',
+    alignItems: 'flex-start',
     gap: spacing.md,
     padding: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
   },
   effTag: { fontFamily: fontFamilies.sansBold, fontSize: 10.5, letterSpacing: 0.5 },
   effLine: { fontFamily: fontFamilies.sans, fontSize: 13.5, lineHeight: 19 },
@@ -347,8 +376,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
     padding: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    minHeight: 48,
+    borderRadius: radius.lg,
+    minHeight: 50,
   },
 });

@@ -39,17 +39,24 @@ export interface ThemeColors {
   ripple: string;
   skeleton: string;
   scrim: string;
+  glass: string;
+  glassStrong: string;
+  glassBorder: string;
+  glassSpecularTop: string;
+  glassHighlight: string;
+  ambientA: string;
+  ambientB: string;
 }
 
 export const lightColors: ThemeColors = {
   scheme: 'light',
-  background: '#FAFAFA',
+  background: '#F5F6F8',
   surface: '#FFFFFF',
   surfaceElevated: '#FFFFFF',
-  surfaceMuted: '#F1F2F4',
+  surfaceMuted: '#EBEDF2',
   text: '#141416',
   textSecondary: '#4E525A',
-  textTertiary: '#666B75',
+  textTertiary: '#636872',
   border: 'rgba(20, 20, 22, 0.08)',
   borderStrong: 'rgba(20, 20, 22, 0.16)',
   accent: '#FC6E20',
@@ -64,39 +71,53 @@ export const lightColors: ThemeColors = {
   warningSoft: 'rgba(245, 158, 11, 0.14)',
   info: '#075985',
   infoSoft: 'rgba(14, 165, 233, 0.11)',
-  tabBar: '#FFFFFF',
+  tabBar: 'rgba(255, 255, 255, 0.78)',
   ripple: 'rgba(20, 20, 22, 0.08)',
-  skeleton: '#E8E9EC',
+  skeleton: '#E4E6EB',
   scrim: 'rgba(10, 11, 12, 0.45)',
+  glass: 'rgba(255, 255, 255, 0.68)',
+  glassStrong: 'rgba(255, 255, 255, 0.84)',
+  glassBorder: 'rgba(255, 255, 255, 0.78)',
+  glassSpecularTop: 'rgba(255, 255, 255, 0.95)',
+  glassHighlight: 'rgba(20, 20, 22, 0.06)',
+  ambientA: 'rgba(252, 110, 32, 0.11)',
+  ambientB: 'rgba(14, 165, 233, 0.08)',
 };
 
 export const darkColors: ThemeColors = {
   scheme: 'dark',
-  background: '#0A0B0C',
-  surface: '#141619',
-  surfaceElevated: '#1C1E22',
-  surfaceMuted: '#23262B',
-  text: '#F4F4F6',
-  textSecondary: '#B3B8C2',
-  textTertiary: '#8E95A2',
+  background: '#090A0C',
+  surface: '#121418',
+  surfaceElevated: '#1A1D23',
+  surfaceMuted: '#22262E',
+  text: '#F4F5F7',
+  textSecondary: '#B3B9C5',
+  textTertiary: '#8D95A5',
   border: 'rgba(255, 255, 255, 0.09)',
   borderStrong: 'rgba(255, 255, 255, 0.18)',
   accent: '#FC6E20',
   accentInk: '#0A0B0C',
   accentText: '#FF9257',
-  accentSoft: 'rgba(252, 110, 32, 0.16)',
+  accentSoft: 'rgba(252, 110, 32, 0.17)',
   danger: '#F87171',
-  dangerSoft: 'rgba(248, 113, 113, 0.15)',
+  dangerSoft: 'rgba(248, 113, 113, 0.16)',
   success: '#4ADE80',
   successSoft: 'rgba(74, 222, 128, 0.14)',
   warning: '#FBBF24',
   warningSoft: 'rgba(251, 191, 36, 0.15)',
   info: '#38BDF8',
-  infoSoft: 'rgba(56, 189, 248, 0.14)',
-  tabBar: '#101214',
+  infoSoft: 'rgba(56, 189, 248, 0.15)',
+  tabBar: 'rgba(18, 20, 24, 0.78)',
   ripple: 'rgba(255, 255, 255, 0.10)',
-  skeleton: '#202328',
-  scrim: 'rgba(0, 0, 0, 0.65)',
+  skeleton: '#1E222A',
+  scrim: 'rgba(0, 0, 0, 0.68)',
+  glass: 'rgba(24, 27, 34, 0.62)',
+  glassStrong: 'rgba(28, 31, 39, 0.80)',
+  glassBorder: 'rgba(255, 255, 255, 0.14)',
+  glassSpecularTop: 'rgba(255, 255, 255, 0.24)',
+  glassHighlight: 'rgba(255, 255, 255, 0.08)',
+  ambientA: 'rgba(252, 110, 32, 0.14)',
+  ambientB: 'rgba(56, 189, 248, 0.09)',
 };
 
 export const spacing = {

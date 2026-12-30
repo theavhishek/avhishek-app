@@ -10,6 +10,7 @@ import { movieOffersData, reviewsData, supportByIssuer } from '@/shared/sync/rep
 import { usePreferencesStore } from '@/shared/storage/store';
 import { useTheme } from '@/shared/theme';
 import { fontFamilies, radius, spacing } from '@/shared/theme/tokens';
+import { AmbientBackdrop, GlassSurface, useArcToast } from '@/shared/ui/arc';
 import { BankLogo, CardThumb } from '@/shared/ui/bank-logo';
 import {
   ActionButton,
@@ -23,6 +24,7 @@ export function SavedScreen() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { showToast } = useArcToast();
   const { data, isRefetching, refetch } = useLiveContent();
 
   const savedReviews = usePreferencesStore((s) => s.savedReviews);
@@ -51,6 +53,7 @@ export function SavedScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
+      <AmbientBackdrop height={320} />
       <View style={[styles.header, { paddingTop: Math.max(insets.top, 8) + 8 }]}>
         <View style={{ flex: 1 }}>
           <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
@@ -70,7 +73,7 @@ export function SavedScreen() {
         </IconTapButton>
       </View>
 
-      <ScrollView contentContainerStyle={{ paddingBottom: spacing.xxxl + 16 }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: spacing.xxxl + 96 }}>
         {totalCount === 0 ? (
           <EmptyState
             title="Nothing saved yet"
@@ -83,9 +86,7 @@ export function SavedScreen() {
         {toolItems.length > 0 ? (
           <View style={styles.section}>
             <SectionHeader title="Pinned tools" />
-            <View
-              style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.border }]}
-            >
+            <GlassSurface borderRadius={radius.xl} style={styles.box}>
               {toolItems.map(({ id, title, subtitle, route, Icon }, idx) => (
                 <View key={id}>
                   {idx > 0 ? <Hairline /> : null}
@@ -108,16 +109,14 @@ export function SavedScreen() {
                   </Pressable>
                 </View>
               ))}
-            </View>
+            </GlassSurface>
           </View>
         ) : null}
 
         {reviewItems.length > 0 ? (
           <View style={styles.section}>
             <SectionHeader title="Saved reviews" />
-            <View
-              style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.border }]}
-            >
+            <GlassSurface borderRadius={radius.xl} style={styles.box}>
               {reviewItems.map((r, idx) => (
                 <View key={r.slug}>
                   {idx > 0 ? <Hairline /> : null}
@@ -141,23 +140,24 @@ export function SavedScreen() {
                     </View>
                     <IconTapButton
                       accessibilityLabel={`Remove ${r.shortTitle}`}
-                      onPress={() => toggleSavedReview(r.slug)}
+                      onPress={() => {
+                        toggleSavedReview(r.slug);
+                        showToast('Removed review from Saved', 'info');
+                      }}
                     >
                       <Trash2 size={17} color={colors.textTertiary} />
                     </IconTapButton>
                   </Pressable>
                 </View>
               ))}
-            </View>
+            </GlassSurface>
           </View>
         ) : null}
 
         {updateItems.length > 0 ? (
           <View style={styles.section}>
             <SectionHeader title="Saved updates" />
-            <View
-              style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.border }]}
-            >
+            <GlassSurface borderRadius={radius.xl} style={styles.box}>
               {updateItems.map((u, idx) => (
                 <View key={u.slug}>
                   {idx > 0 ? <Hairline /> : null}
@@ -177,23 +177,24 @@ export function SavedScreen() {
                     </View>
                     <IconTapButton
                       accessibilityLabel={`Remove ${u.title}`}
-                      onPress={() => toggleSavedUpdate(u.slug)}
+                      onPress={() => {
+                        toggleSavedUpdate(u.slug);
+                        showToast('Removed update from Saved', 'info');
+                      }}
                     >
                       <Trash2 size={17} color={colors.textTertiary} />
                     </IconTapButton>
                   </Pressable>
                 </View>
               ))}
-            </View>
+            </GlassSurface>
           </View>
         ) : null}
 
         {offerItems.length > 0 ? (
           <View style={styles.section}>
             <SectionHeader title="Saved movie offers" />
-            <View
-              style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.border }]}
-            >
+            <GlassSurface borderRadius={radius.xl} style={styles.box}>
               {offerItems.map((o, idx) => {
                 const iss = movieOffersData.issuers[o.issuer]?.name ?? o.issuer;
                 return (
@@ -214,7 +215,10 @@ export function SavedScreen() {
                       </View>
                       <IconTapButton
                         accessibilityLabel="Remove saved offer"
-                        onPress={() => toggleSavedOffer(o.id)}
+                        onPress={() => {
+                          toggleSavedOffer(o.id);
+                          showToast('Removed offer from Saved', 'info');
+                        }}
                       >
                         <Trash2 size={17} color={colors.textTertiary} />
                       </IconTapButton>
@@ -222,16 +226,14 @@ export function SavedScreen() {
                   </View>
                 );
               })}
-            </View>
+            </GlassSurface>
           </View>
         ) : null}
 
         {bankItems.length > 0 ? (
           <View style={styles.section}>
             <SectionHeader title="Saved banks" />
-            <View
-              style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.border }]}
-            >
+            <GlassSurface borderRadius={radius.xl} style={styles.box}>
               {bankItems.map((bank, idx) => (
                 <View key={bank}>
                   {idx > 0 ? <Hairline /> : null}
@@ -244,21 +246,24 @@ export function SavedScreen() {
                     <Text style={[styles.rowTitle, { flex: 1, color: colors.text }]}>{bank}</Text>
                     <IconTapButton
                       accessibilityLabel={`Remove ${bank}`}
-                      onPress={() => toggleSavedBank(bank)}
+                      onPress={() => {
+                        toggleSavedBank(bank);
+                        showToast(`Removed ${bank}`, 'info');
+                      }}
                     >
                       <Trash2 size={17} color={colors.textTertiary} />
                     </IconTapButton>
                   </Pressable>
                 </View>
               ))}
-            </View>
+            </GlassSurface>
           </View>
         ) : null}
 
         <View style={{ paddingHorizontal: spacing.lg, marginTop: spacing.xxl, gap: spacing.sm }}>
           <ActionButton
             label="Manage My Cards"
-            variant="outline"
+            variant="glass"
             onPress={() => router.push('/onboarding')}
           />
           <ActionButton
@@ -294,9 +299,6 @@ const styles = StyleSheet.create({
   section: { marginTop: spacing.xl },
   box: {
     marginHorizontal: spacing.lg,
-    borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    overflow: 'hidden',
   },
   row: {
     flexDirection: 'row',

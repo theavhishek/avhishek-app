@@ -1,20 +1,21 @@
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Check, ChevronDown, ChevronUp, Copy, ExternalLink, Search, X } from 'lucide-react-native';
+import { ChevronDown, ChevronUp, ExternalLink, Search, X } from 'lucide-react-native';
 
 import { formatDateDisplay } from '@/shared/formatting/dates';
 import { payData } from '@/shared/sync/repository';
 import { useTheme } from '@/shared/theme';
 import { fontFamilies, radius, spacing } from '@/shared/theme/tokens';
+import { AmbientBackdrop, ArcCopyButton, GlassSurface, useArcToast } from '@/shared/ui/arc';
 import { BankLogo } from '@/shared/ui/bank-logo';
 import { EmptyState, Hairline, StatusBadge } from '@/shared/ui/primitives';
-import { copyToClipboard, openWebLink } from '@/shared/utils/actions';
+import { openWebLink } from '@/shared/utils/actions';
 
 export default function PayBillRoute() {
   const { colors } = useTheme();
+  const { showToast } = useArcToast();
   const [query, setQuery] = useState('');
   const [expanded, setExpanded] = useState<string | null>('HDFC Bank');
-  const [copiedVal, setCopiedVal] = useState<string | null>(null);
 
   const banks = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -23,36 +24,27 @@ export default function PayBillRoute() {
       .sort((a, b) => a.localeCompare(b));
   }, [query]);
 
-  const handleCopy = async (val: string) => {
-    if (await copyToClipboard(val)) {
-      setCopiedVal(val);
-      setTimeout(() => setCopiedVal((p) => (p === val ? null : p)), 1600);
-    }
-  };
-
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
+      <AmbientBackdrop height={300} />
       <View style={styles.top}>
-        <View
-          style={[
-            styles.searchBox,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-          ]}
-        >
-          <Search size={17} color={colors.textTertiary} />
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Find your bank (HDFC, ICICI, Axis, SBI…)"
-            placeholderTextColor={colors.textTertiary}
-            style={[styles.searchInput, { color: colors.text }]}
-          />
-          {query ? (
-            <Pressable onPress={() => setQuery('')} hitSlop={8}>
-              <X size={16} color={colors.textTertiary} />
-            </Pressable>
-          ) : null}
-        </View>
+        <GlassSurface borderRadius={radius.md}>
+          <View style={styles.searchBox}>
+            <Search size={17} color={colors.textTertiary} />
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder="Find your bank (HDFC, ICICI, Axis, SBI…)"
+              placeholderTextColor={colors.textTertiary}
+              style={[styles.searchInput, { color: colors.text }]}
+            />
+            {query ? (
+              <Pressable onPress={() => setQuery('')} hitSlop={8}>
+                <X size={16} color={colors.textTertiary} />
+              </Pressable>
+            ) : null}
+          </View>
+        </GlassSurface>
         <Text style={[styles.checkedMeta, { color: colors.textTertiary }]}>
           {Object.keys(payData.methods).length} banks · Verified{' '}
           {payData.checked ? formatDateDisplay(payData.checked) : 'from official bank pages'}
@@ -63,7 +55,7 @@ export default function PayBillRoute() {
         data={banks}
         keyExtractor={(b) => b}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.xxxl }}
+        contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.xxxl + 24 }}
         ItemSeparatorComponent={() => <View style={{ height: spacing.sm }} />}
         ListEmptyComponent={
           <EmptyState
@@ -77,9 +69,7 @@ export default function PayBillRoute() {
           const entry = payData.methods[bank];
           const isOpen = expanded === bank;
           return (
-            <View
-              style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
-            >
+            <GlassSurface borderRadius={radius.xl}>
               <Pressable
                 onPress={() => setExpanded(isOpen ? null : bank)}
                 android_ripple={{ color: colors.ripple }}
@@ -138,17 +128,11 @@ export default function PayBillRoute() {
                               </Text>
                             </View>
                             {f.value ? (
-                              <Pressable
-                                onPress={() => handleCopy(f.value!)}
-                                style={styles.copyBtn}
-                                accessibilityLabel={`Copy ${f.label}`}
-                              >
-                                {copiedVal === f.value ? (
-                                  <Check size={16} color={colors.success} />
-                                ) : (
-                                  <Copy size={16} color={colors.accentText} />
-                                )}
-                              </Pressable>
+                              <ArcCopyButton
+                                value={f.value}
+                                compact
+                                onCopied={() => showToast(`${f.label} copied`, 'success')}
+                              />
                             ) : null}
                           </View>
                         );
@@ -173,7 +157,7 @@ export default function PayBillRoute() {
                   ))}
                 </View>
               ) : null}
-            </View>
+            </GlassSurface>
           );
         }}
       />
@@ -186,8 +170,6 @@ const styles = StyleSheet.create({
   top: { padding: spacing.lg, gap: spacing.sm },
   searchBox: {
     minHeight: 46,
-    borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: spacing.md,
@@ -195,11 +177,6 @@ const styles = StyleSheet.create({
   },
   searchInput: { flex: 1, fontFamily: fontFamilies.sans, fontSize: 15, paddingVertical: 8 },
   checkedMeta: { fontFamily: fontFamilies.mono, fontSize: 11 },
-  card: {
-    borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    overflow: 'hidden',
-  },
   cardHead: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -222,7 +199,6 @@ const styles = StyleSheet.create({
   },
   fieldLabel: { fontFamily: fontFamilies.sansMedium, fontSize: 11 },
   fieldVal: { fontFamily: fontFamilies.monoSemi, fontSize: 13.5, fontVariant: ['tabular-nums'] },
-  copyBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   timeText: { fontFamily: fontFamilies.sans, fontSize: 12 },
   noteText: { fontFamily: fontFamilies.sansMedium, fontSize: 12, lineHeight: 17 },
   srcLink: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 36 },

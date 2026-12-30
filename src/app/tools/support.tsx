@@ -4,7 +4,6 @@ import {
   Bookmark,
   ChevronDown,
   ChevronUp,
-  Copy,
   ExternalLink,
   Mail,
   MessageCircle,
@@ -17,6 +16,13 @@ import { supportByIssuer } from '@/shared/sync/repository';
 import { usePreferencesStore } from '@/shared/storage/store';
 import { useTheme } from '@/shared/theme';
 import { fontFamilies, radius, spacing } from '@/shared/theme/tokens';
+import {
+  AmbientBackdrop,
+  ArcCopyButton,
+  ArcTimelineItem,
+  GlassSurface,
+  useArcToast,
+} from '@/shared/ui/arc';
 import { BankLogo } from '@/shared/ui/bank-logo';
 import {
   ActionButton,
@@ -26,10 +32,11 @@ import {
   StatusBadge,
 } from '@/shared/ui/primitives';
 import { cleanMailtoUri, cleanTelUri } from '@/shared/utils/links';
-import { copyToClipboard, openActionUri, openWebLink } from '@/shared/utils/actions';
+import { openActionUri, openWebLink } from '@/shared/utils/actions';
 
 export default function BankSupportRoute() {
   const { colors } = useTheme();
+  const { showToast } = useArcToast();
   const [query, setQuery] = useState('');
   const [expanded, setExpanded] = useState<string | null>('HDFC Bank');
   const savedBanks = usePreferencesStore((s) => s.savedBanks);
@@ -44,27 +51,25 @@ export default function BankSupportRoute() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
+      <AmbientBackdrop height={300} />
       <View style={styles.top}>
-        <View
-          style={[
-            styles.searchBox,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-          ]}
-        >
-          <Search size={17} color={colors.textTertiary} />
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Search 26 bank helplines…"
-            placeholderTextColor={colors.textTertiary}
-            style={[styles.searchInput, { color: colors.text }]}
-          />
-          {query ? (
-            <Pressable onPress={() => setQuery('')} hitSlop={8}>
-              <X size={16} color={colors.textTertiary} />
-            </Pressable>
-          ) : null}
-        </View>
+        <GlassSurface borderRadius={radius.md}>
+          <View style={styles.searchBox}>
+            <Search size={17} color={colors.textTertiary} />
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder="Search 26 bank helplines…"
+              placeholderTextColor={colors.textTertiary}
+              style={[styles.searchInput, { color: colors.text }]}
+            />
+            {query ? (
+              <Pressable onPress={() => setQuery('')} hitSlop={8}>
+                <X size={16} color={colors.textTertiary} />
+              </Pressable>
+            ) : null}
+          </View>
+        </GlassSurface>
         <Text style={[styles.meta, { color: colors.textTertiary }]}>
           Escalation order: 1 Customer Care → 2 Nodal Officer → 3 Principal Nodal → 4 RBI Ombudsman
         </Text>
@@ -74,7 +79,7 @@ export default function BankSupportRoute() {
         data={banks}
         keyExtractor={(b) => b}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.xxxl }}
+        contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.xxxl + 24 }}
         ItemSeparatorComponent={() => <View style={{ height: spacing.sm }} />}
         ListEmptyComponent={
           <EmptyState
@@ -85,35 +90,37 @@ export default function BankSupportRoute() {
           />
         }
         ListFooterComponent={
-          <View
-            style={[
-              styles.ombudsmanCard,
-              { backgroundColor: colors.surface, borderColor: colors.border },
-            ]}
-          >
-            <StatusBadge label="Level 4 · Final Escalation" tone="warning" />
-            <Text style={[styles.bankName, { color: colors.text }]}>RBI Integrated Ombudsman</Text>
-            <Text style={[styles.bodyText, { color: colors.textSecondary }]}>
-              If your bank does not resolve a written complaint within 30 days (or rejects it),
-              escalate free on the official RBI CMS portal. Keep ticket numbers and timestamps from
-              Levels 1–3.
-            </Text>
-            <ActionButton
-              label="Open RBI CMS portal"
-              variant="outline"
-              onPress={() => openWebLink('https://cms.rbi.org.in/')}
-              icon={<ExternalLink size={15} color={colors.text} />}
-            />
-          </View>
+          <GlassSurface borderRadius={radius.xl} style={{ marginTop: spacing.lg }}>
+            <View style={styles.ombudsmanCard}>
+              <StatusBadge label="Level 4 · Final Escalation" tone="warning" />
+              <Text style={[styles.bankName, { color: colors.text }]}>
+                RBI Integrated Ombudsman
+              </Text>
+              <Text style={[styles.bodyText, { color: colors.textSecondary }]}>
+                If your bank does not resolve a written complaint within 30 days (or rejects it),
+                escalate free on the official RBI CMS portal. Keep ticket numbers and timestamps
+                from Levels 1–3.
+              </Text>
+              <ActionButton
+                label="Open RBI CMS portal"
+                variant="glass"
+                onPress={() => openWebLink('https://cms.rbi.org.in/')}
+                icon={<ExternalLink size={15} color={colors.text} />}
+              />
+            </View>
+          </GlassSurface>
         }
         renderItem={({ item: bank }) => {
           const c = supportByIssuer[bank]!;
           const isOpen = expanded === bank;
           const saved = savedBanks.includes(bank);
+          const levels = [
+            { label: 'Level 1 · Customer Care', emails: c.l1Email },
+            { label: 'Level 2 · Grievance / Nodal', emails: c.l2Email },
+            { label: 'Level 3 · Principal Nodal Officer', emails: c.l3Email },
+          ].filter((lvl) => lvl.emails?.length);
           return (
-            <View
-              style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
-            >
+            <GlassSurface borderRadius={radius.xl}>
               <Pressable
                 onPress={() => setExpanded(isOpen ? null : bank)}
                 android_ripple={{ color: colors.ripple }}
@@ -128,7 +135,10 @@ export default function BankSupportRoute() {
                 </View>
                 <IconTapButton
                   accessibilityLabel={saved ? `Remove ${bank}` : `Save ${bank}`}
-                  onPress={() => toggleSavedBank(bank)}
+                  onPress={() => {
+                    toggleSavedBank(bank);
+                    showToast(saved ? `Removed ${bank}` : `Saved ${bank}`, 'info');
+                  }}
                 >
                   <Bookmark
                     size={18}
@@ -160,12 +170,11 @@ export default function BankSupportRoute() {
                           >
                             {num}
                           </Text>
-                          <IconTapButton
-                            accessibilityLabel={`Copy ${num}`}
-                            onPress={() => copyToClipboard(num)}
-                          >
-                            <Copy size={16} color={colors.textSecondary} />
-                          </IconTapButton>
+                          <ArcCopyButton
+                            value={num}
+                            compact
+                            onCopied={() => showToast(`Copied ${num}`, 'success')}
+                          />
                         </View>
                       ))}
                     </View>
@@ -187,47 +196,49 @@ export default function BankSupportRoute() {
                     </>
                   ) : null}
 
-                  {[
-                    { label: 'Level 1 · Customer Care', emails: c.l1Email },
-                    { label: 'Level 2 · Grievance / Nodal', emails: c.l2Email },
-                    { label: 'Level 3 · Principal Nodal Officer', emails: c.l3Email },
-                  ]
-                    .filter((lvl) => lvl.emails?.length)
-                    .map((lvl) => (
-                      <View key={lvl.label} style={styles.level}>
-                        <Hairline />
-                        <Text
-                          style={[styles.levelTag, { color: colors.textTertiary, marginTop: 8 }]}
+                  {levels.length > 0 ? (
+                    <View style={{ marginTop: 4 }}>
+                      {levels.map((lvl, lIdx) => (
+                        <ArcTimelineItem
+                          key={lvl.label}
+                          dotColor={
+                            lIdx === 0 ? colors.info : lIdx === 1 ? colors.warning : colors.danger
+                          }
+                          isLast={lIdx === levels.length - 1}
                         >
-                          {lvl.label.toUpperCase()}
-                        </Text>
-                        {lvl.emails!.map((email) => (
-                          <View key={email} style={styles.contactRow}>
-                            <Mail size={15} color={colors.info} />
-                            <Text
-                              selectable
-                              style={[styles.emailVal, { flex: 1, color: colors.accentText }]}
-                              onPress={() =>
-                                openActionUri(
-                                  cleanMailtoUri(email, `Credit card complaint - ${bank}`),
-                                )
-                              }
-                            >
-                              {email}
+                          <View style={styles.level}>
+                            <Text style={[styles.levelTag, { color: colors.textTertiary }]}>
+                              {lvl.label.toUpperCase()}
                             </Text>
-                            <IconTapButton
-                              accessibilityLabel={`Copy ${email}`}
-                              onPress={() => copyToClipboard(email)}
-                            >
-                              <Copy size={16} color={colors.textSecondary} />
-                            </IconTapButton>
+                            {lvl.emails!.map((email) => (
+                              <View key={email} style={styles.contactRow}>
+                                <Mail size={15} color={colors.info} />
+                                <Text
+                                  selectable
+                                  style={[styles.emailVal, { flex: 1, color: colors.accentText }]}
+                                  onPress={() =>
+                                    openActionUri(
+                                      cleanMailtoUri(email, `Credit card complaint - ${bank}`),
+                                    )
+                                  }
+                                >
+                                  {email}
+                                </Text>
+                                <ArcCopyButton
+                                  value={email}
+                                  compact
+                                  onCopied={() => showToast('Email copied', 'success')}
+                                />
+                              </View>
+                            ))}
                           </View>
-                        ))}
-                      </View>
-                    ))}
+                        </ArcTimelineItem>
+                      ))}
+                    </View>
+                  ) : null}
                 </View>
               ) : null}
-            </View>
+            </GlassSurface>
           );
         }}
       />
@@ -240,8 +251,6 @@ const styles = StyleSheet.create({
   top: { padding: spacing.lg, gap: spacing.sm },
   searchBox: {
     minHeight: 46,
-    borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: spacing.md,
@@ -249,11 +258,6 @@ const styles = StyleSheet.create({
   },
   searchInput: { flex: 1, fontFamily: fontFamilies.sans, fontSize: 15, paddingVertical: 8 },
   meta: { fontFamily: fontFamilies.sans, fontSize: 12, lineHeight: 17 },
-  card: {
-    borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    overflow: 'hidden',
-  },
   cardHead: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -278,10 +282,7 @@ const styles = StyleSheet.create({
   emailVal: { fontFamily: fontFamilies.monoMedium, fontSize: 12.5 },
   bodyText: { fontFamily: fontFamilies.sans, fontSize: 13, lineHeight: 19 },
   ombudsmanCard: {
-    marginTop: spacing.lg,
     padding: spacing.lg,
-    borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
     gap: spacing.sm,
   },
 });

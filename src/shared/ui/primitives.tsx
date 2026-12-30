@@ -10,6 +10,7 @@ import {
 
 import { useTheme } from '../theme';
 import { fontFamilies, radius, spacing } from '../theme/tokens';
+import { ArcButton, ArcSegmentedControl } from './arc';
 
 export type BadgeTone = 'neutral' | 'accent' | 'danger' | 'success' | 'warning' | 'info';
 
@@ -117,48 +118,22 @@ export function ActionButton({
 }: {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'outline';
+  variant?: 'primary' | 'secondary' | 'outline' | 'glass';
   icon?: ReactNode;
   style?: ViewStyle;
   disabled?: boolean;
   accessibilityLabel?: string;
 }) {
-  const { colors } = useTheme();
-  const bg =
-    variant === 'primary'
-      ? colors.accent
-      : variant === 'secondary'
-        ? colors.surfaceMuted
-        : 'transparent';
-  const fg = variant === 'primary' ? colors.accentInk : colors.text;
-  const borderColor = variant === 'outline' ? colors.borderStrong : 'transparent';
-
   return (
-    <Pressable
+    <ArcButton
+      label={label}
       onPress={onPress}
+      variant={variant}
+      icon={icon}
+      style={style}
       disabled={disabled}
-      android_ripple={{
-        color: variant === 'primary' ? 'rgba(10,11,12,0.14)' : colors.ripple,
-      }}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel || label}
-      accessibilityState={{ disabled }}
-      style={({ pressed }) => [
-        styles.button,
-        {
-          backgroundColor: bg,
-          borderColor,
-          borderWidth: variant === 'outline' ? 1 : 0,
-          opacity: disabled ? 0.5 : pressed ? 0.88 : 1,
-        },
-        style,
-      ]}
-    >
-      {icon}
-      <Text style={[styles.buttonText, { color: fg }]} numberOfLines={1}>
-        {label}
-      </Text>
-    </Pressable>
+      accessibilityLabel={accessibilityLabel}
+    />
   );
 }
 
@@ -194,50 +169,7 @@ export function SegmentedTabs<T extends string>({
   value: T;
   onChange: (next: T) => void;
 }) {
-  const { colors } = useTheme();
-  return (
-    <View
-      style={[
-        styles.segmentTrack,
-        { backgroundColor: colors.surfaceMuted, borderColor: colors.border },
-      ]}
-      accessibilityRole="tablist"
-    >
-      {options.map((opt) => {
-        const active = opt.key === value;
-        return (
-          <Pressable
-            key={opt.key}
-            onPress={() => onChange(opt.key)}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: active }}
-            style={[
-              styles.segmentTab,
-              active && {
-                backgroundColor: colors.surfaceElevated,
-                borderColor: colors.border,
-                borderWidth: StyleSheet.hairlineWidth,
-              },
-            ]}
-          >
-            <Text
-              numberOfLines={1}
-              style={[
-                styles.segmentLabel,
-                {
-                  color: active ? colors.text : colors.textSecondary,
-                  fontFamily: active ? fontFamilies.sansSemi : fontFamilies.sansMedium,
-                },
-              ]}
-            >
-              {opt.label}
-              {opt.count !== undefined ? ` (${opt.count})` : ''}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
+  return <ArcSegmentedControl options={options} value={value} onChange={onChange} />;
 }
 
 export function Hairline() {
@@ -310,42 +242,12 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.sansSemi,
     fontSize: 13,
   },
-  button: {
-    minHeight: 48,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.lg,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-  },
-  buttonText: {
-    fontFamily: fontFamilies.sansSemi,
-    fontSize: 15,
-  },
   iconBtn: {
     minWidth: 48,
     minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.pill,
-  },
-  segmentTrack: {
-    flexDirection: 'row',
-    padding: 3,
-    borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
-  },
-  segmentTab: {
-    flex: 1,
-    minHeight: 42,
-    borderRadius: radius.sm + 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 6,
-  },
-  segmentLabel: {
-    fontSize: 13,
   },
   empty: {
     paddingVertical: spacing.xxxl,

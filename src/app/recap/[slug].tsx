@@ -1,15 +1,15 @@
 import { useEffect } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { ExternalLink, Share2 } from 'lucide-react-native';
+import { Share2 } from 'lucide-react-native';
 
 import { recapsData } from '@/shared/sync/repository';
 import { usePreferencesStore } from '@/shared/storage/store';
 import { useTheme } from '@/shared/theme';
 import { READING_SCALE_MULTIPLIER, fontFamilies, spacing } from '@/shared/theme/tokens';
 import { StructuredSectionView } from '@/shared/ui/article-content';
-import { ActionButton, EmptyState, Hairline, IconTapButton } from '@/shared/ui/primitives';
-import { openWebLink, shareCanonicalUrl } from '@/shared/utils/actions';
+import { EmptyState, Hairline, IconTapButton } from '@/shared/ui/primitives';
+import { shareCanonicalUrl } from '@/shared/utils/actions';
 
 export default function RecapDetailRoute() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
@@ -76,12 +76,6 @@ export default function RecapDetailRoute() {
             <StructuredSectionView section={sec} scale={scale} />
           </View>
         ))}
-        <ActionButton
-          label="Open full recap on avhishek.in"
-          variant="outline"
-          onPress={() => openWebLink(recap.canonicalUrl)}
-          icon={<ExternalLink size={15} color={colors.text} />}
-        />
       </ScrollView>
     </View>
   );

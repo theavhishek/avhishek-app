@@ -10,7 +10,6 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
-  AlertTriangle,
   Bell,
   Calculator,
   CalendarClock,
@@ -38,6 +37,17 @@ import { dealsData, recapsData, reviewsData } from '@/shared/sync/repository';
 import { usePreferencesStore } from '@/shared/storage/store';
 import { useTheme } from '@/shared/theme';
 import { fontFamilies, radius, spacing } from '@/shared/theme/tokens';
+import {
+  AmbientBackdrop,
+  ArcAnnouncementBar,
+  ArcPressable,
+  ArcSectionReveal,
+  ArcStatusDot,
+  ArcTimelineItem,
+  ArcWalletStack,
+  GlassSurface,
+  type WalletStackCard,
+} from '@/shared/ui/arc';
 import { BankLogo, CardThumb } from '@/shared/ui/bank-logo';
 import {
   BrandWordmark,
@@ -46,6 +56,13 @@ import {
   SectionHeader,
   StatusBadge,
 } from '@/shared/ui/primitives';
+
+const FEATURED_SLUGS = [
+  'indusind-kiwi-credit-card',
+  'hsbc-live-plus',
+  'swiggy-hdfc-ornge-blck-credit-card',
+  'bobcard-cashback-credit-card',
+];
 
 function DropCountdown({ endMs }: { endMs: number }) {
   const { colors } = useTheme();
@@ -170,6 +187,23 @@ export function HomeScreen() {
   const latestUpdates = useMemo(() => updates.slice(0, 6), [updates]);
   const latestRecap = recapsData[0];
 
+  const walletCards = useMemo<WalletStackCard[]>(() => {
+    const picked = FEATURED_SLUGS.map((slug) => reviewsData.find((r) => r.slug === slug)).filter(
+      (r): r is NonNullable<typeof r> => Boolean(r),
+    );
+    const list = picked.length >= 3 ? picked : reviewsData.slice(0, 4);
+    return list.map((r) => ({
+      id: r.slug,
+      bank: r.shortTitle.split(/\s+/)[0] || 'Card',
+      name: r.shortTitle,
+      subtitle: `${r.category} · Interactive calculator inside`,
+      badge: 'CALC',
+      imageUrl: r.imageUrl,
+      onPress: () =>
+        router.push(`/cards/${r.slug}${r.kind === 'account' ? '?kind=account' : ''}` as never),
+    }));
+  }, [router]);
+
   const credWindow = latestCred ? dropWindowMs(latestCred) : null;
   const credTopDeals = useMemo(
     () => (latestCred ? rankDropDeals(latestCred, nowMs).slice(0, 3) : []),
@@ -187,24 +221,33 @@ export function HomeScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      {/* Compact branded top bar */}
+      <AmbientBackdrop height={400} />
+
+      {/* Compact frosted top bar */}
       <View
         style={[
           styles.topBar,
           {
             paddingTop: Math.max(insets.top, 8) + 4,
-            backgroundColor: colors.background,
-            borderBottomColor: colors.border,
+            backgroundColor: colors.glass,
+            borderBottomColor: colors.glassBorder,
           },
         ]}
       >
         <View style={styles.brandBlock}>
           <BrandWordmark size={22} />
-          <Text style={[styles.syncHint, { color: colors.textTertiary }]}>
-            {syncMeta.status === 'error'
-              ? 'Offline · cached data'
-              : `Synced ${formatTimeAgo(syncMeta.lastSyncedAt)}`}
-          </Text>
+          <View style={styles.syncRow}>
+            <ArcStatusDot
+              color={syncMeta.status === 'error' ? colors.warning : colors.success}
+              size={5}
+              pulse={syncMeta.status !== 'error'}
+            />
+            <Text style={[styles.syncHint, { color: colors.textTertiary }]}>
+              {syncMeta.status === 'error'
+                ? 'Offline · cached data'
+                : `Synced ${formatTimeAgo(syncMeta.lastSyncedAt)}`}
+            </Text>
+          </View>
         </View>
         <View style={styles.topActions}>
           <IconTapButton
@@ -234,7 +277,7 @@ export function HomeScreen() {
       </View>
 
       <ScrollView
-        contentContainerStyle={{ paddingBottom: spacing.xxxl + 16 }}
+        contentContainerStyle={{ paddingBottom: spacing.xxxl + 96 }}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
@@ -247,108 +290,101 @@ export function HomeScreen() {
       >
         {/* High-signal breaking alert (never oversized hero fluff) */}
         {topAlert ? (
-          <Pressable
-            onPress={() => router.push(`/updates/${topAlert.slug}` as never)}
-            android_ripple={{ color: colors.ripple }}
-            style={[
-              styles.alertStrip,
-              {
-                backgroundColor: colors.dangerSoft,
-                borderColor: colors.border,
-              },
-            ]}
-            accessibilityRole="button"
-            accessibilityLabel={`Important alert: ${topAlert.title}`}
+          <ArcSectionReveal
+            index={0}
+            style={{ marginHorizontal: spacing.lg, marginTop: spacing.lg }}
           >
-            <AlertTriangle size={18} color={colors.danger} style={{ marginTop: 2 }} />
-            <View style={{ flex: 1, gap: 3 }}>
-              <View style={styles.alertMetaRow}>
-                <Text
-                  style={[styles.alertTag, { color: colors.danger, flex: 1 }]}
-                  numberOfLines={1}
-                >
-                  {topAlert.category === 'devaluation' ? 'DEVALUATION' : 'KEY UPDATE'}
-                  {topAlert.issuer ? ` · ${topAlert.issuer.toUpperCase()}` : ''}
-                </Text>
-                {topAlert.effective?.[0]?.date ? (
-                  <Text
-                    style={[styles.alertDate, { color: colors.danger, flexShrink: 0 }]}
-                    numberOfLines={1}
-                  >
-                    {formatDateDisplay(topAlert.effective[0].date)}
-                  </Text>
-                ) : null}
-              </View>
-              <Text style={[styles.alertTitle, { color: colors.text }]} numberOfLines={2}>
-                {topAlert.title}
-              </Text>
-            </View>
-            <ChevronRight size={18} color={colors.textSecondary} style={{ alignSelf: 'center' }} />
-          </Pressable>
+            <ArcAnnouncementBar
+              tag={`${topAlert.category === 'devaluation' ? 'DEVALUATION' : 'KEY UPDATE'}${topAlert.issuer ? ` · ${topAlert.issuer.toUpperCase()}` : ''}`}
+              date={
+                topAlert.effective?.[0]?.date
+                  ? formatDateDisplay(topAlert.effective[0].date)
+                  : undefined
+              }
+              title={topAlert.title}
+              tone={topAlert.category === 'devaluation' ? 'danger' : 'accent'}
+              onPress={() => router.push(`/updates/${topAlert.slug}` as never)}
+            />
+          </ArcSectionReveal>
         ) : null}
 
-        {/* Quick tools grid — 1-tap reach for checkout & support */}
-        <View style={styles.sectionBlock}>
+        {/* Interactive layered card deck (@uiarc Wallet stack) */}
+        {walletCards.length > 0 ? (
+          <ArcSectionReveal index={1} style={[styles.sectionBlock, { marginTop: spacing.xl }]}>
+            <SectionHeader
+              title="Featured reviews"
+              meta="Tap card to open native review & calculator"
+              actionLabel="All cards"
+              onAction={() => router.push('/cards')}
+            />
+            <View style={{ paddingHorizontal: spacing.lg }}>
+              <ArcWalletStack cards={walletCards} />
+            </View>
+          </ArcSectionReveal>
+        ) : null}
+
+        {/* Quick tools grid — 1-tap Liquid Glass tiles for checkout & support */}
+        <ArcSectionReveal index={2} style={styles.sectionBlock}>
           <View style={styles.toolGrid}>
             {QUICK_TOOLS.map(({ id, label, route, Icon }) => (
-              <Pressable
+              <ArcPressable
                 key={id}
                 onPress={() => router.push(route as never)}
-                android_ripple={{ color: colors.ripple }}
-                style={[
-                  styles.toolCell,
-                  { backgroundColor: colors.surface, borderColor: colors.border },
-                ]}
+                scaleTo={0.95}
+                haptic
+                containerStyle={styles.toolWrap}
                 accessibilityRole="button"
                 accessibilityLabel={`Open ${label}`}
               >
-                <Icon size={18} color={colors.accentText} strokeWidth={2} />
-                <Text style={[styles.toolLabel, { color: colors.text }]} numberOfLines={1}>
-                  {label}
-                </Text>
-              </Pressable>
+                <GlassSurface borderRadius={radius.md} style={styles.toolCell}>
+                  <View style={[styles.toolIconBubble, { backgroundColor: colors.accentSoft }]}>
+                    <Icon size={17} color={colors.accentText} strokeWidth={2.1} />
+                  </View>
+                  <Text style={[styles.toolLabel, { color: colors.text }]} numberOfLines={1}>
+                    {label}
+                  </Text>
+                </GlassSurface>
+              </ArcPressable>
             ))}
           </View>
-        </View>
+        </ArcSectionReveal>
 
         {/* Optional lightweight prompt to personalize My Cards (skippable) */}
         {myCards.length === 0 && !onboardingDismissed ? (
-          <Pressable
-            onPress={() => router.push('/onboarding')}
-            android_ripple={{ color: colors.ripple }}
-            style={[
-              styles.personalizeBar,
-              { backgroundColor: colors.surface, borderColor: colors.border },
-            ]}
-            accessibilityRole="button"
+          <ArcSectionReveal
+            index={3}
+            style={{ marginHorizontal: spacing.lg, marginTop: spacing.lg }}
           >
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text style={[styles.personalizeTitle, { color: colors.text }]}>
-                Tailor alerts to cards you hold
-              </Text>
-              <Text style={[styles.personalizeSub, { color: colors.textSecondary }]}>
-                Pick bank & card names only — never card numbers.
-              </Text>
-            </View>
-            <StatusBadge label="Choose" tone="accent" />
-          </Pressable>
+            <ArcPressable
+              onPress={() => router.push('/onboarding')}
+              scaleTo={0.98}
+              accessibilityRole="button"
+            >
+              <GlassSurface borderRadius={radius.lg} style={styles.personalizeBar}>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={[styles.personalizeTitle, { color: colors.text }]}>
+                    Tailor alerts to cards you hold
+                  </Text>
+                  <Text style={[styles.personalizeSub, { color: colors.textSecondary }]}>
+                    Pick bank & card names only — never card numbers.
+                  </Text>
+                </View>
+                <StatusBadge label="Choose" tone="accent" />
+              </GlassSurface>
+            </ArcPressable>
+          </ArcSectionReveal>
         ) : null}
 
-        {/* Today's Drops — compact live deal module */}
+        {/* Today's Drops — frosted live deal module */}
         {latestCred || latestSlice ? (
-          <View style={styles.sectionBlock}>
+          <ArcSectionReveal index={4} style={styles.sectionBlock}>
             <SectionHeader
               title="Today’s drops"
               meta={`CRED (${latestCred?.date ?? '—'}) · slice Spark`}
               actionLabel="See all"
               onAction={() => router.push('/offers?tab=deals' as never)}
             />
-            <View
-              style={[
-                styles.listContainer,
-                { backgroundColor: colors.surface, borderColor: colors.border },
-              ]}
-            >
+            <GlassSurface borderRadius={radius.xl} style={styles.listGlass}>
               {credTopDeals.map((deal, idx) => {
                 const fig = dealFigure(deal, latestCred!);
                 return (
@@ -399,34 +435,32 @@ export function HomeScreen() {
                   </Pressable>
                 </>
               ) : null}
-            </View>
-          </View>
+            </GlassSurface>
+          </ArcSectionReveal>
         ) : null}
 
-        {/* Upcoming changes & deadlines */}
+        {/* Upcoming changes & deadlines (@uiarc Timeline) */}
         {upcomingChanges.length > 0 ? (
-          <View style={styles.sectionBlock}>
+          <ArcSectionReveal index={5} style={styles.sectionBlock}>
             <SectionHeader
               title="Upcoming changes"
               meta="Effective dates in IST"
               actionLabel="Alerts"
               onAction={() => router.push('/notifications')}
             />
-            <View
-              style={[
-                styles.listContainer,
-                { backgroundColor: colors.surface, borderColor: colors.border },
-              ]}
-            >
+            <GlassSurface borderRadius={radius.xl} style={styles.timelineGlass}>
               {upcomingChanges.map((item, idx) => (
-                <View key={`${item.slug}-${item.date}-${idx}`}>
-                  {idx > 0 ? <Hairline /> : null}
+                <ArcTimelineItem
+                  key={`${item.slug}-${item.date}-${idx}`}
+                  dotColor={item.matchesMine ? colors.accent : colors.danger}
+                  isLast={idx === upcomingChanges.length - 1}
+                >
                   <Pressable
                     onPress={() => router.push(`/updates/${item.slug}` as never)}
                     android_ripple={{ color: colors.ripple }}
-                    style={styles.changeRow}
+                    style={styles.timelineContent}
                   >
-                    <BankLogo bankName={item.issuer} logoUrl={item.logo} size={36} />
+                    <BankLogo bankName={item.issuer} logoUrl={item.logo} size={34} />
                     <View style={{ flex: 1, gap: 2 }}>
                       <View style={styles.inlineMeta}>
                         <Text style={[styles.datePill, { color: colors.danger }]}>
@@ -446,22 +480,17 @@ export function HomeScreen() {
                     </View>
                     <CalendarClock size={16} color={colors.textTertiary} />
                   </Pressable>
-                </View>
+                </ArcTimelineItem>
               ))}
-            </View>
-          </View>
+            </GlassSurface>
+          </ArcSectionReveal>
         ) : null}
 
         {/* Continue reading (only appears when user has reading history) */}
         {continueReading.length > 0 ? (
           <View style={styles.sectionBlock}>
             <SectionHeader title="Continue reading" />
-            <View
-              style={[
-                styles.listContainer,
-                { backgroundColor: colors.surface, borderColor: colors.border },
-              ]}
-            >
+            <GlassSurface borderRadius={radius.xl} style={styles.listGlass}>
               {continueReading.slice(0, 2).map((item, idx) => (
                 <View key={`${item.kind}-${item.slug}`}>
                   {idx > 0 ? <Hairline /> : null}
@@ -493,7 +522,7 @@ export function HomeScreen() {
                   </Pressable>
                 </View>
               ))}
-            </View>
+            </GlassSurface>
           </View>
         ) : null}
 
@@ -588,28 +617,28 @@ export function HomeScreen() {
           </View>
         </View>
 
-        {/* Monthly recap compact banner */}
+        {/* Monthly recap compact frosted card */}
         {latestRecap ? (
           <View style={[styles.sectionBlock, { paddingHorizontal: spacing.lg }]}>
-            <Pressable
+            <ArcPressable
               onPress={() => router.push(`/recap/${latestRecap.slug}` as never)}
-              android_ripple={{ color: colors.ripple }}
-              style={[
-                styles.recapRow,
-                { backgroundColor: colors.surface, borderColor: colors.border },
-              ]}
+              scaleTo={0.98}
             >
-              <ReceiptIndianRupee size={20} color={colors.accentText} />
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text style={[styles.rowTitle, { color: colors.text }]} numberOfLines={1}>
-                  {latestRecap.title}
-                </Text>
-                <Text style={[styles.rowSub, { color: colors.textSecondary }]} numberOfLines={2}>
-                  Every devaluation, launch, and offer of the month in one digest.
-                </Text>
-              </View>
-              <ChevronRight size={18} color={colors.textTertiary} />
-            </Pressable>
+              <GlassSurface borderRadius={radius.xl} style={styles.recapRow}>
+                <View style={[styles.toolIconBubble, { backgroundColor: colors.accentSoft }]}>
+                  <ReceiptIndianRupee size={19} color={colors.accentText} />
+                </View>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={[styles.rowTitle, { color: colors.text }]} numberOfLines={1}>
+                    {latestRecap.title}
+                  </Text>
+                  <Text style={[styles.rowSub, { color: colors.textSecondary }]} numberOfLines={2}>
+                    Every devaluation, launch, and offer of the month in one digest.
+                  </Text>
+                </View>
+                <ChevronRight size={18} color={colors.textTertiary} />
+              </GlassSurface>
+            </ArcPressable>
           </View>
         ) : null}
       </ScrollView>
@@ -628,7 +657,12 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  brandBlock: { gap: 1 },
+  brandBlock: { gap: 2 },
+  syncRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
   syncHint: {
     fontFamily: fontFamilies.mono,
     fontSize: 10.5,
@@ -645,36 +679,6 @@ const styles = StyleSheet.create({
     height: 8,
     borderRadius: 4,
   },
-  alertStrip: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-    marginHorizontal: spacing.lg,
-    marginTop: spacing.lg,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
-  },
-  alertMetaRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-  },
-  alertTag: {
-    fontFamily: fontFamilies.sansBold,
-    fontSize: 10.5,
-    letterSpacing: 0.4,
-    flexShrink: 1,
-  },
-  alertDate: {
-    fontFamily: fontFamilies.monoMedium,
-    fontSize: 11,
-  },
-  alertTitle: {
-    fontFamily: fontFamilies.sansSemi,
-    fontSize: 14,
-    lineHeight: 19,
-  },
   sectionBlock: {
     marginTop: spacing.xxl,
   },
@@ -684,17 +688,24 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingHorizontal: spacing.lg,
   },
-  toolCell: {
-    width: '31.5%',
+  toolWrap: {
+    width: '30%',
     flexGrow: 1,
-    minHeight: 62,
-    borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
+  },
+  toolCell: {
+    minHeight: 74,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
     paddingHorizontal: 6,
     paddingVertical: 10,
+  },
+  toolIconBubble: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   toolLabel: {
     fontFamily: fontFamilies.sansMedium,
@@ -704,11 +715,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    marginHorizontal: spacing.lg,
-    marginTop: spacing.lg,
     padding: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
   },
   personalizeTitle: {
     fontFamily: fontFamilies.sansSemi,
@@ -718,11 +725,19 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.sans,
     fontSize: 12,
   },
-  listContainer: {
+  listGlass: {
     marginHorizontal: spacing.lg,
-    borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    overflow: 'hidden',
+  },
+  timelineGlass: {
+    marginHorizontal: spacing.lg,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+  },
+  timelineContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    minHeight: 56,
   },
   editorialStream: {
     paddingHorizontal: spacing.lg,
@@ -735,14 +750,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md + 2,
     minHeight: 62,
-  },
-  changeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    minHeight: 68,
   },
   editorialRow: {
     flexDirection: 'row',
@@ -762,8 +769,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     padding: spacing.lg,
-    borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
   },
   inlineMeta: {
     flexDirection: 'row',

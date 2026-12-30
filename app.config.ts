@@ -9,7 +9,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Avhishek',
   slug: 'avhishek',
-  version: '1.0.0',
+  version: '1.1.0',
   orientation: 'portrait',
   scheme: 'avhishek',
   icon: './assets/images/icon.png',
@@ -24,7 +24,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   android: {
     package: 'in.avhishek.app',
-    versionCode: 1,
+    versionCode: 2,
     allowBackup: false,
     predictiveBackGestureEnabled: true,
     adaptiveIcon: {
@@ -82,10 +82,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         image: './assets/images/splash-icon-light.png',
         imageWidth: 120,
         resizeMode: 'contain',
-        backgroundColor: '#FAFAFA',
+        backgroundColor: '#F5F6F8',
         dark: {
           image: './assets/images/splash-icon-dark.png',
-          backgroundColor: '#0A0B0C',
+          backgroundColor: '#090A0C',
         },
       },
     ],

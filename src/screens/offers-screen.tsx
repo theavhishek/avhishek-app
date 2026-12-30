@@ -11,17 +11,7 @@ import {
   View,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import {
-  Bookmark,
-  Check,
-  Copy,
-  ExternalLink,
-  Minus,
-  Plus,
-  Search,
-  Sparkles,
-  X,
-} from 'lucide-react-native';
+import { Bookmark, ExternalLink, Minus, Plus, Search, Sparkles, X } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -53,6 +43,15 @@ import { dealsData, movieOffersData } from '@/shared/sync/repository';
 import { usePreferencesStore } from '@/shared/storage/store';
 import { useTheme } from '@/shared/theme';
 import { fontFamilies, radius, spacing } from '@/shared/theme/tokens';
+import {
+  AmbientBackdrop,
+  ArcAnimatedCounter,
+  ArcCopyButton,
+  ArcPressable,
+  ArcStatusDot,
+  GlassSurface,
+  useArcToast,
+} from '@/shared/ui/arc';
 import { BankLogo } from '@/shared/ui/bank-logo';
 import {
   EmptyState,
@@ -61,7 +60,7 @@ import {
   SegmentedTabs,
   StatusBadge,
 } from '@/shared/ui/primitives';
-import { copyToClipboard, openWebLink } from '@/shared/utils/actions';
+import { openWebLink } from '@/shared/utils/actions';
 
 type OffersTab = 'movies' | 'deals' | 'bank';
 
@@ -96,7 +95,22 @@ function LiveDropHeader({ drop }: { drop: DealDrop }) {
   const remaining = status === 'live' ? formatCountdown(win.end - now) : null;
 
   return (
-    <View style={[styles.dropHeader, { backgroundColor: colors.surfaceMuted }]}>
+    <View
+      style={[
+        styles.dropHeader,
+        {
+          backgroundColor: colors.glassStrong,
+          borderColor: colors.glassBorder,
+          borderTopWidth: StyleSheet.hairlineWidth,
+          borderBottomWidth: StyleSheet.hairlineWidth,
+        },
+      ]}
+    >
+      <ArcStatusDot
+        color={status === 'live' ? colors.success : colors.textTertiary}
+        size={6}
+        pulse={status === 'live'}
+      />
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={[styles.dropTitle, { color: colors.text }]}>
           {src.name} {src.program}
@@ -127,6 +141,7 @@ export function OffersScreen() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { showToast } = useArcToast();
   const { data, isRefetching, refetch } = useLiveContent();
 
   const routeTab: OffersTab =
@@ -148,7 +163,6 @@ export function OffersScreen() {
   const [movieQuery, setMovieQuery] = useState('');
   const [showDate, setShowDate] = useState<string>(today);
   const [myCardsOnly, setMyCardsOnly] = useState(false);
-  const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [dealFilter, setDealFilter] = useState<'all' | 'cred' | 'slice'>('all');
 
   const myCards = usePreferencesStore((s) => s.myCards);
@@ -220,14 +234,6 @@ export function OffersScreen() {
     [dealFilter],
   );
 
-  const handleCopyCode = async (code: string) => {
-    const ok = await copyToClipboard(code);
-    if (ok) {
-      setCopiedCode(code);
-      setTimeout(() => setCopiedCode((prev) => (prev === code ? null : prev)), 1800);
-    }
-  };
-
   const quickDates = useMemo(
     () => [
       { label: 'Today', iso: today },
@@ -258,6 +264,7 @@ export function OffersScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
+      <AmbientBackdrop height={340} />
       <View style={[styles.header, { paddingTop: Math.max(insets.top, 8) + 8 }]}>
         <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
           Offers
@@ -278,7 +285,7 @@ export function OffersScreen() {
           data={movieResults.slice(0, 80)}
           keyExtractor={(item) => item.offer.id}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingBottom: spacing.xxxl }}
+          contentContainerStyle={{ paddingBottom: spacing.xxxl + 96 }}
           refreshControl={
             <RefreshControl
               refreshing={isRefetching}
@@ -288,126 +295,125 @@ export function OffersScreen() {
           }
           ListHeaderComponent={
             <View style={{ paddingBottom: spacing.md, gap: spacing.md }}>
-              {/* Booking calculator panel */}
-              <View
-                style={[
-                  styles.calcPanel,
-                  { backgroundColor: colors.surface, borderColor: colors.border },
-                ]}
-              >
-                <View style={styles.calcRow}>
-                  <View style={{ flex: 1, gap: 4 }}>
-                    <Text style={[styles.inputLabel, { color: colors.textSecondary }]}>
-                      Ticket price (₹)
-                    </Text>
-                    <TextInput
-                      value={ticketPriceText}
-                      onChangeText={setTicketPriceText}
-                      keyboardType="numeric"
-                      style={[
-                        styles.numInput,
-                        {
-                          color: colors.text,
-                          backgroundColor: colors.surfaceMuted,
-                          borderColor: colors.border,
-                        },
-                      ]}
-                      accessibilityLabel="Ticket price in rupees"
-                    />
-                  </View>
-                  <View style={{ gap: 4 }}>
-                    <Text style={[styles.inputLabel, { color: colors.textSecondary }]}>
-                      Tickets
-                    </Text>
-                    <View
-                      style={[
-                        styles.stepper,
-                        { backgroundColor: colors.surfaceMuted, borderColor: colors.border },
-                      ]}
-                    >
-                      <Pressable
-                        onPress={() => setTickets((t) => Math.max(1, t - 1))}
-                        style={styles.stepBtn}
-                        accessibilityLabel="Decrease tickets"
-                      >
-                        <Minus size={16} color={colors.text} />
-                      </Pressable>
-                      <Text style={[styles.stepVal, { color: colors.text }]}>{tickets}</Text>
-                      <Pressable
-                        onPress={() => setTickets((t) => Math.min(10, t + 1))}
-                        style={styles.stepBtn}
-                        accessibilityLabel="Increase tickets"
-                      >
-                        <Plus size={16} color={colors.text} />
-                      </Pressable>
-                    </View>
-                  </View>
-                </View>
-
-                <View style={styles.totalRow}>
-                  <Text style={[styles.totalSub, { color: colors.textSecondary }]}>
-                    Booking subtotal
-                  </Text>
-                  <Text style={[styles.totalVal, { color: colors.text }]}>
-                    {formatINR(bookingTotal)}
-                  </Text>
-                </View>
-
-                {/* Show date quick picker */}
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={{ gap: spacing.xs }}
-                >
-                  {quickDates.map((d) => {
-                    const active = showDate === d.iso;
-                    return (
-                      <Pressable
-                        key={d.label}
-                        onPress={() => setShowDate(d.iso)}
+              {/* Booking calculator panel — frosted Liquid Glass */}
+              <GlassSurface borderRadius={radius.xl} style={{ marginHorizontal: spacing.lg }}>
+                <View style={styles.calcPanel}>
+                  <View style={styles.calcRow}>
+                    <View style={{ flex: 1, gap: 4 }}>
+                      <Text style={[styles.inputLabel, { color: colors.textSecondary }]}>
+                        Ticket price (₹)
+                      </Text>
+                      <TextInput
+                        value={ticketPriceText}
+                        onChangeText={setTicketPriceText}
+                        keyboardType="numeric"
                         style={[
-                          styles.miniChip,
+                          styles.numInput,
                           {
-                            backgroundColor: active ? colors.accentSoft : colors.surfaceMuted,
-                            borderColor: active ? colors.accent : 'transparent',
+                            color: colors.text,
+                            backgroundColor: colors.surface,
+                            borderColor: colors.borderStrong,
                           },
                         ]}
+                        accessibilityLabel="Ticket price in rupees"
+                      />
+                    </View>
+                    <View style={{ gap: 4 }}>
+                      <Text style={[styles.inputLabel, { color: colors.textSecondary }]}>
+                        Tickets
+                      </Text>
+                      <View
+                        style={[
+                          styles.stepper,
+                          { backgroundColor: colors.surface, borderColor: colors.borderStrong },
+                        ]}
                       >
-                        <Text
-                          style={[
-                            styles.miniChipText,
-                            { color: active ? colors.accentText : colors.textSecondary },
-                          ]}
+                        <Pressable
+                          onPress={() => setTickets((t) => Math.max(1, t - 1))}
+                          style={styles.stepBtn}
+                          accessibilityLabel="Decrease tickets"
                         >
-                          {d.label}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </ScrollView>
-
-                {bestOffer ? (
-                  <View
-                    style={[
-                      styles.bestBanner,
-                      { backgroundColor: colors.successSoft, borderColor: colors.border },
-                    ]}
-                  >
-                    <Sparkles size={16} color={colors.success} />
-                    <View style={{ flex: 1, gap: 1 }}>
-                      <Text style={[styles.bestLabel, { color: colors.success }]}>
-                        BEST MATCH · SAVE {formatINR(bestOffer.discount ?? 0)} (PAY{' '}
-                        {formatINR(bestOffer.payable)})
-                      </Text>
-                      <Text style={[styles.bestTitle, { color: colors.text }]} numberOfLines={1}>
-                        {movieOffersData.issuers[bestOffer.offer.issuer]?.name ??
-                          bestOffer.offer.issuer}{' '}
-                        {bestOffer.offer.cards.join(' / ')}
-                      </Text>
+                          <Minus size={16} color={colors.text} />
+                        </Pressable>
+                        <Text style={[styles.stepVal, { color: colors.text }]}>{tickets}</Text>
+                        <Pressable
+                          onPress={() => setTickets((t) => Math.min(10, t + 1))}
+                          style={styles.stepBtn}
+                          accessibilityLabel="Increase tickets"
+                        >
+                          <Plus size={16} color={colors.text} />
+                        </Pressable>
+                      </View>
                     </View>
                   </View>
-                ) : null}
-              </View>
+
+                  <View style={styles.totalRow}>
+                    <Text style={[styles.totalSub, { color: colors.textSecondary }]}>
+                      Booking subtotal
+                    </Text>
+                    <ArcAnimatedCounter
+                      value={formatINR(bookingTotal)}
+                      style={[styles.totalVal, { color: colors.text }]}
+                    />
+                  </View>
+
+                  {/* Show date quick picker */}
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ gap: spacing.xs }}
+                  >
+                    {quickDates.map((d) => {
+                      const active = showDate === d.iso;
+                      return (
+                        <ArcPressable
+                          key={d.label}
+                          onPress={() => setShowDate(d.iso)}
+                          scaleTo={0.95}
+                          style={[
+                            styles.miniChip,
+                            {
+                              backgroundColor: active ? colors.accentSoft : colors.surfaceMuted,
+                              borderColor: active ? colors.accent : 'transparent',
+                            },
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              styles.miniChipText,
+                              { color: active ? colors.accentText : colors.textSecondary },
+                            ]}
+                          >
+                            {d.label}
+                          </Text>
+                        </ArcPressable>
+                      );
+                    })}
+                  </ScrollView>
+
+                  {bestOffer ? (
+                    <View
+                      style={[
+                        styles.bestBanner,
+                        { backgroundColor: colors.successSoft, borderColor: colors.glassBorder },
+                      ]}
+                    >
+                      <Sparkles size={16} color={colors.success} />
+                      <View style={{ flex: 1, gap: 1 }}>
+                        <ArcAnimatedCounter
+                          value={`BEST MATCH · SAVE ${formatINR(bestOffer.discount ?? 0)} (PAY ${formatINR(bestOffer.payable)})`}
+                          style={[styles.bestLabel, { color: colors.success }]}
+                        />
+                        <Text style={[styles.bestTitle, { color: colors.text }]} numberOfLines={1}>
+                          {movieOffersData.issuers[bestOffer.offer.issuer]?.name ??
+                            bestOffer.offer.issuer}{' '}
+                          {bestOffer.offer.cards.join(' / ')}
+                        </Text>
+                      </View>
+                    </View>
+                  ) : null}
+                </View>
+              </GlassSurface>
 
               {/* Platform & My Cards filter chips */}
               <ScrollView
@@ -425,14 +431,15 @@ export function OffersScreen() {
                 ).map((p) => {
                   const active = platform === p.k;
                   return (
-                    <Pressable
+                    <ArcPressable
                       key={p.k}
                       onPress={() => setPlatform(p.k)}
+                      scaleTo={0.94}
                       style={[
                         styles.chip,
                         {
-                          backgroundColor: active ? colors.accent : colors.surface,
-                          borderColor: active ? colors.accent : colors.border,
+                          backgroundColor: active ? colors.accent : colors.glass,
+                          borderColor: active ? colors.accent : colors.borderStrong,
                         },
                       ]}
                     >
@@ -444,17 +451,18 @@ export function OffersScreen() {
                       >
                         {p.l}
                       </Text>
-                    </Pressable>
+                    </ArcPressable>
                   );
                 })}
                 {myCards.length > 0 ? (
-                  <Pressable
+                  <ArcPressable
                     onPress={() => setMyCardsOnly((v) => !v)}
+                    scaleTo={0.94}
                     style={[
                       styles.chip,
                       {
-                        backgroundColor: myCardsOnly ? colors.accent : colors.surface,
-                        borderColor: myCardsOnly ? colors.accent : colors.border,
+                        backgroundColor: myCardsOnly ? colors.accent : colors.glass,
+                        borderColor: myCardsOnly ? colors.accent : colors.borderStrong,
                       },
                     ]}
                   >
@@ -466,32 +474,29 @@ export function OffersScreen() {
                     >
                       My banks only
                     </Text>
-                  </Pressable>
+                  </ArcPressable>
                 ) : null}
               </ScrollView>
 
               {/* Search box */}
               <View style={{ paddingHorizontal: spacing.lg }}>
-                <View
-                  style={[
-                    styles.searchBox,
-                    { backgroundColor: colors.surface, borderColor: colors.border },
-                  ]}
-                >
-                  <Search size={17} color={colors.textTertiary} />
-                  <TextInput
-                    value={movieQuery}
-                    onChangeText={setMovieQuery}
-                    placeholder="Filter by bank, card, or promo code…"
-                    placeholderTextColor={colors.textTertiary}
-                    style={[styles.searchInput, { color: colors.text }]}
-                  />
-                  {movieQuery ? (
-                    <Pressable onPress={() => setMovieQuery('')} hitSlop={8}>
-                      <X size={16} color={colors.textTertiary} />
-                    </Pressable>
-                  ) : null}
-                </View>
+                <GlassSurface borderRadius={radius.md}>
+                  <View style={styles.searchBox}>
+                    <Search size={17} color={colors.textTertiary} />
+                    <TextInput
+                      value={movieQuery}
+                      onChangeText={setMovieQuery}
+                      placeholder="Filter by bank, card, or promo code…"
+                      placeholderTextColor={colors.textTertiary}
+                      style={[styles.searchInput, { color: colors.text }]}
+                    />
+                    {movieQuery ? (
+                      <Pressable onPress={() => setMovieQuery('')} hitSlop={8}>
+                        <X size={16} color={colors.textTertiary} />
+                      </Pressable>
+                    ) : null}
+                  </View>
+                </GlassSurface>
                 <Text style={[styles.countHint, { color: colors.textTertiary }]}>
                   {movieResults.length > 80
                     ? `Top 80 of ${movieResults.length} checked offers — filter to narrow`
@@ -566,17 +571,12 @@ export function OffersScreen() {
                     {soon ? <StatusBadge label="Ending soon" tone="warning" /> : null}
                     {status === 'expired' ? <StatusBadge label="Expired" tone="danger" /> : null}
                     {o.code ? (
-                      <Pressable
-                        onPress={() => handleCopyCode(o.code!)}
-                        style={[styles.codePill, { borderColor: colors.borderStrong }]}
-                      >
-                        {copiedCode === o.code ? (
-                          <Check size={12} color={colors.success} />
-                        ) : (
-                          <Copy size={12} color={colors.text} />
-                        )}
-                        <Text style={[styles.codeText, { color: colors.text }]}>{o.code}</Text>
-                      </Pressable>
+                      <ArcCopyButton
+                        value={o.code}
+                        label={o.code}
+                        copiedLabel="Copied"
+                        onCopied={() => showToast(`Copied ${o.code}`, 'success')}
+                      />
                     ) : null}
                     {o.source?.url ? (
                       <Pressable
@@ -592,7 +592,10 @@ export function OffersScreen() {
                 </View>
                 <IconTapButton
                   accessibilityLabel={saved ? 'Remove saved offer' : 'Save offer'}
-                  onPress={() => toggleSavedOffer(o.id)}
+                  onPress={() => {
+                    toggleSavedOffer(o.id);
+                    showToast(saved ? 'Removed offer' : 'Offer saved', saved ? 'info' : 'success');
+                  }}
                 >
                   <Bookmark
                     size={18}
@@ -610,7 +613,7 @@ export function OffersScreen() {
         <FlatList
           data={filteredDrops}
           keyExtractor={(d) => `${d.source}-${d.date}`}
-          contentContainerStyle={{ paddingBottom: spacing.xxxl }}
+          contentContainerStyle={{ paddingBottom: spacing.xxxl + 96 }}
           refreshControl={
             <RefreshControl
               refreshing={isRefetching}
@@ -637,14 +640,15 @@ export function OffersScreen() {
               ).map((opt) => {
                 const active = dealFilter === opt.k;
                 return (
-                  <Pressable
+                  <ArcPressable
                     key={opt.k}
                     onPress={() => setDealFilter(opt.k)}
+                    scaleTo={0.94}
                     style={[
                       styles.chip,
                       {
-                        backgroundColor: active ? colors.accent : colors.surface,
-                        borderColor: active ? colors.accent : colors.border,
+                        backgroundColor: active ? colors.accent : colors.glass,
+                        borderColor: active ? colors.accent : colors.borderStrong,
                       },
                     ]}
                   >
@@ -656,7 +660,7 @@ export function OffersScreen() {
                     >
                       {opt.l}
                     </Text>
-                  </Pressable>
+                  </ArcPressable>
                 );
               })}
             </ScrollView>
@@ -728,7 +732,7 @@ export function OffersScreen() {
           data={bankUpdates}
           keyExtractor={(item) => item.slug}
           ItemSeparatorComponent={Hairline}
-          contentContainerStyle={{ paddingBottom: spacing.xxxl }}
+          contentContainerStyle={{ paddingBottom: spacing.xxxl + 96 }}
           ListEmptyComponent={
             <EmptyState
               title="No bank offers right now"
@@ -777,10 +781,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.6,
   },
   calcPanel: {
-    marginHorizontal: spacing.lg,
     padding: spacing.lg,
-    borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
     gap: spacing.md,
   },
   calcRow: {
@@ -873,8 +874,6 @@ const styles = StyleSheet.create({
   },
   searchBox: {
     minHeight: 44,
-    borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: spacing.md,
@@ -934,21 +933,6 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     marginTop: 4,
     flexWrap: 'wrap',
-  },
-  codePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    minHeight: 32,
-    paddingHorizontal: 10,
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-  },
-  codeText: {
-    fontFamily: fontFamilies.monoSemi,
-    fontSize: 12,
-    letterSpacing: 0.4,
   },
   termsBtn: {
     flexDirection: 'row',

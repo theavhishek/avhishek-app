@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
   Bookmark,
@@ -25,6 +25,13 @@ import {
 import { usePreferencesStore } from '@/shared/storage/store';
 import { useTheme } from '@/shared/theme';
 import { fontFamilies, radius, spacing } from '@/shared/theme/tokens';
+import {
+  AmbientBackdrop,
+  ArcPressable,
+  ArcSectionReveal,
+  GlassSurface,
+  useArcToast,
+} from '@/shared/ui/arc';
 import { Hairline, IconTapButton, SectionHeader } from '@/shared/ui/primitives';
 
 export const TOOL_CATALOG = [
@@ -105,11 +112,13 @@ export function ToolsScreen() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { showToast } = useArcToast();
   const savedTools = usePreferencesStore((s) => s.savedTools);
   const toggleSavedTool = usePreferencesStore((s) => s.toggleSavedTool);
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
+      <AmbientBackdrop height={340} />
       <View style={[styles.header, { paddingTop: Math.max(insets.top, 8) + 8 }]}>
         <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
           Tools
@@ -119,24 +128,19 @@ export function ToolsScreen() {
         </Text>
       </View>
 
-      <ScrollView contentContainerStyle={{ paddingBottom: spacing.xxxl + 16 }}>
-        {TOOL_CATALOG.map((section) => (
-          <View key={section.group} style={styles.section}>
+      <ScrollView contentContainerStyle={{ paddingBottom: spacing.xxxl + 96 }}>
+        {TOOL_CATALOG.map((section, sIdx) => (
+          <ArcSectionReveal key={section.group} index={sIdx} style={styles.section}>
             <SectionHeader title={section.group} />
-            <View
-              style={[
-                styles.groupBox,
-                { backgroundColor: colors.surface, borderColor: colors.border },
-              ]}
-            >
+            <GlassSurface borderRadius={radius.xl} style={styles.groupBox}>
               {section.items.map(({ id, title, subtitle, route, Icon }, idx) => {
                 const pinned = savedTools.includes(id);
                 return (
                   <View key={id}>
                     {idx > 0 ? <Hairline /> : null}
-                    <Pressable
+                    <ArcPressable
                       onPress={() => router.push(route as never)}
-                      android_ripple={{ color: colors.ripple }}
+                      scaleTo={0.985}
                       style={styles.row}
                       accessibilityRole="button"
                       accessibilityLabel={`${title}. ${subtitle}`}
@@ -152,7 +156,10 @@ export function ToolsScreen() {
                       </View>
                       <IconTapButton
                         accessibilityLabel={pinned ? `Unpin ${title}` : `Pin ${title} to Saved`}
-                        onPress={() => toggleSavedTool(id)}
+                        onPress={() => {
+                          toggleSavedTool(id);
+                          showToast(pinned ? `Unpinned ${title}` : `Pinned ${title}`, 'info');
+                        }}
                       >
                         <Bookmark
                           size={18}
@@ -161,12 +168,12 @@ export function ToolsScreen() {
                         />
                       </IconTapButton>
                       <ChevronRight size={17} color={colors.textTertiary} />
-                    </Pressable>
+                    </ArcPressable>
                   </View>
                 );
               })}
-            </View>
-          </View>
+            </GlassSurface>
+          </ArcSectionReveal>
         ))}
 
         <Text style={[styles.privacyFoot, { color: colors.textTertiary }]}>
@@ -198,9 +205,6 @@ const styles = StyleSheet.create({
   section: { marginTop: spacing.xl },
   groupBox: {
     marginHorizontal: spacing.lg,
-    borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    overflow: 'hidden',
   },
   row: {
     flexDirection: 'row',
